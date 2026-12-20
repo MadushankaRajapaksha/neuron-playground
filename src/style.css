@@ -1,0 +1,24 @@
+:root{
+    --bg:#e8ecf4;
+    --ink:#0f1430;
+    --grid: #d3d9e8;
+    --pink:#ff3d8b;
+    --cyan:#22d3ee;
+    --panel:#0a0e22;
+
+}
+*{
+    margin:0px;
+    padding: 0px;
+    box-sizing: border-box;
+}
+
+body{
+    background: var(--bg);
+    color: var(--ink);
+    font: 19px/1.65 Newsreader, Georgia, serif;
+    background-image:
+    linear-gradient(var(--grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+    background-size: 28px 28px;
+}

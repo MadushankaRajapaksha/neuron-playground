@@ -1,28 +1,102 @@
 <!DOCTYPE html>
 <html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Document</title>
-    <link rel="stylesheet" href="src/style.css">
-    <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,800&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,600;1,6..72,400&display=swap" rel="stylesheet">
-</head>
-<body>
-   <header>
-        <span class="name">Neuron Playground</span>
-        <div class="chips">
-            Data 
-            <button data-d="blobs" class="on dataset-button ">Blobs</button>
-            <button data-d="ring" class="dataset-button ">Ring</button>
-            <button data-d="xor"class="dataset-button ">XOR</button>
+    <link rel="stylesheet" href="src/style.css" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,800&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,600;1,6..72,400&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body>
+    <header>
+      <span class="name">Neuron Playground</span>
+      <div class="chips">
+        Data
+        <button data-d="blobs" aria-pressed="true" class="on dataset-button">Blobs</button>
+        <button data-d="rings" aria-pressed="false" class="dataset-button">Ring</button>
+        <button data-d="xor" aria-pressed="false" class="dataset-button">XOR</button>
+      </div>
+    </header>
+    <div class="hero">
+      <h1>Teach a few dots to think.</h1>
+      <p>
+        Explore six experiments that reveal how a neural network learns. There’s
+        nothing to install and no math to memorize. Drag things around, adjust
+        the sliders, break the setup, and see what happens.
+      </p>
+      <p class="key">
+        <span><i style="background: var(--pink)"></i>magenta dots</span
+        ><span><i style="background: var(--cyan)"></i>cyan dots</span>
+      </p>
+      <p>
+        Each dot is an example with two measurements (across and up) and a color
+        label. The goal in every chapter is the same: separate the colors.
+      </p>
+    </div>
+    <section class="ch c1">
+      <div class="chl">
+        <span class="ch-num">1</span>
+        <h2>Discover patterns</h2>
+        <p class="ch-des">
+          you can spot the pattern right away: magenta dots cluster dow left,
+          while cyan ones it up right, Drag the line's handles untill each color
+          is on its own side. your doing by hand what a neuron can lern to do
+          its own.
+        </p>
+        <div class="challenge">
+          <span>YOUR CHALLENGE</span>
+          <p>
+            Switch the data to XOR. Can any straight line separate the two
+            colors?
+          </p>
         </div>
-   </header>
-   <div class="hero">
-        <h1>Teach a few dots to think.</h1>
-        <p>Explore six experiments that reveal how a neural network learns. There’s nothing to install and no math to memorize. Drag things around, adjust the sliders, break the setup, and see what happens.</p>
-        <p class="key"><span><i style="background:var(--pink)"></i>magenta dots</span><span><i style="background:var(--cyan)"></i>cyan dots</span></p>
-        <p>Each dot is an example with two measurements (across and up) and a color label. The goal in every chapter is the same: separate the colors.</p>
-   </div>
-   <script src="/src/script.js"></script>
-</body>
+        <p class="key">
+          <span><i style="background: var(--pink)"></i>magenta dots</span
+          ><span><i style="background: var(--cyan)"></i>cyan dots</span>
+        </p>
+      </div>
+      <figure class="experiment">
+        <div class="ex-header">
+          <span>DATA PLAYGROUND</span>
+          <span>01 / 06</span>
+        </div>
+        <div class="ex-instruction">
+          Drag the white handles to separate the dots.
+        </div>
+
+        <div class="canvas-contaner">
+          <canvas
+            class="pattern-canvas"
+            aria-label="Interactive pattern classification experiment"
+          >
+          </canvas>
+        </div>
+
+        <div class="accuracy">
+          <div class="ac-header">
+            <span>CLASSIFICATION ACCURACY</span>
+            <strong class="ac-value">0%</strong>
+          </div>
+          <div class="ac-track">
+            <div class="ac-fill"></div>
+          </div>
+        </div>
+        <p
+          class="ex-feedback"
+          id="experiment-feedback"
+          aria-live="polite"
+        >
+          Move the line to separate the two group
+        </p>
+        <div class="ex-footer">
+          <span>INTERACTIVE EXPERIMENT</span>
+          <span>NO. 001</span>
+        </div>
+      </figure>
+    </section>
+    <script src="/src/script.js"></script>
+  </body>
 </html>

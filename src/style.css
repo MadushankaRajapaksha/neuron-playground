@@ -2,9 +2,12 @@
   --bg: #e8ecf4;
   --ink: #0f1430;
   --grid: #d3d9e8;
-  --pink: #ff3d8b;
+  --pink: #ff3d8b; 
   --cyan: #22d3ee;
   --panel: #0a0e22;
+  --mute:#4a5273;
+  --pt:#dfe6f7;
+  --pb:#2c3562;
 }
 * {
   box-sizing: border-box;
@@ -20,6 +23,8 @@ body {
 }
 
 header {
+  top: 0;
+  z-index: 100;
   display: flex;
   flex-wrap: wrap;
   justify-content: space-between;
@@ -57,7 +62,7 @@ header button {
   max-width: 1100px;
   margin: auto;
   padding: 12vh 10px 7vh;
-  border-bottom: var(--ink) 2px dashed;
+  /* border-bottom: var(--ink) 2px dashed; */
 }
 .hero h1 {
   font: 800 clamp(52px, 12vw, 140px) / 0.88 Bricolage Grotesque, sans-serif;
@@ -74,7 +79,7 @@ header button {
   margin: 0.4em 0;
 }
 .key {
-  display: inline-block;
+  display: flex;
   gap: 14px;
   font: 500 15px Bricolage Grotesque, sans-serif;
 }
@@ -86,4 +91,224 @@ header button {
   border-radius: 50%;
   margin-right: 6px;
   vertical-align: -1px;
+}
+
+.ch{
+  width: min(1100px,calc(100%- 40px));
+  margin: 0px auto;
+  padding: 90px;
+
+  display: grid;
+  grid-template-columns: 0.9fr 1.1fr;
+  align-items: center;
+  gap: 55px;
+
+  border-top: 2px solid var(--ink);
+}
+
+.chl{
+  min-width: 0;
+}
+.ch-num{
+  display: block;
+  font-family: "Bricolage Grotesque", sans-serif;
+  font-size: 90px;
+  font-weight: 800;
+  line-height: 1;
+  color: var(--pink);
+
+}
+.chl h2{
+  margin: 0 0 22px;
+  font-family: "Bricolage Grotesque", sans-serif;
+  font-size: clamp(36px,4vw,52px);
+  font-weight: 800;
+  line-height: 1.05;
+  letter-spacing: -2px;
+}
+.ch-des{
+  max-width: 440px;
+  font-family: "Newsreader", serif;
+  font-size: 21px;
+  line-height: 1.6;
+  color: var(--mute);
+}
+.challenge{
+  margin-top: 20px;
+  padding: 18px 20px;
+  gap: 0;
+  border-left: 4px solid var(--cyan);
+  background: color-mix(in srgb, var(--cyan) 8%, transparent);
+}
+.challenge span {
+  font-family: "Bricolage Grotesque", sans-serif;
+  font-size: 11px;
+  font-weight: 800;
+
+  letter-spacing: 1.5px;
+
+}
+
+.challenge p {
+  margin: 8px 0 0;
+  font-family: "Newsreader", serif;
+  font-size: 18px;
+  line-height: 1.5;
+}
+
+.experiment{
+  min-width: 0;
+  margin: 0;
+
+  padding: 18px;
+
+
+  background: var(--panel);
+  color: var(--pt);
+
+  border: 2px solid var(--ink);
+  border-radius: 6px;
+
+  box-shadow: 9px 9px 0 var(--pink);
+  font-family: "Bricolage Grotesque", sans-serif;
+
+}
+
+.ex-header{
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+
+  padding-bottom: 15px;
+  border-bottom: 1px solid var(--pb);
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 1.2px;
+}
+
+.ex-instruction{
+  margin: 15px 0px;
+  font-size: 13px;
+  color: #9ba8ca;
+}
+
+.canvas-contaner{
+  width: 100%;
+  max-width: 500px;
+  margin: 0px auto;
+  overflow: hidden;
+  border-radius: 4px;
+  background: #0a0e22;
+
+
+}
+.pattern-canvas{
+  display: block;
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  cursor: crosshair;
+  touch-action: none;
+
+}
+
+.accuracy{
+  margin-top: 20px;
+
+}
+.ac-header{
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.7px;
+
+}
+.ac-value{
+  font-size: 20px;
+  color: white;
+}
+
+.ac-track{
+  width: 100%;
+  height: 7px;
+  margin-top: 10px;
+  background: #202a4d;
+  border-radius: 20px;
+  overflow: hidden;
+
+
+}
+.ac-fill{
+  width: 0%;
+  height: 100%;
+
+  background: linear-gradient(
+    90deg,
+    var(--pink),
+    var(--cyan)
+  );
+}
+
+.ex-feedback{
+  min-height: 42px;
+  margin: 15px 0 5px;
+  color: #aab6d5;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.ex-footer{
+  display: flex;
+  justify-content: space-between;
+
+  margin-top: 15px;
+  padding-top: 12px;
+
+  border-top: 1px solid var(--pb);
+
+  color: #7180aa;
+
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 1px;
+
+}
+
+
+
+@media (max-width: 850px) {
+
+  .ch  {
+    grid-template-columns: 1fr;
+    gap: 35px;
+
+    padding: 65px 0;
+  }
+
+  .chl h2 {
+    font-size: 42px;
+  }
+
+  .chapter-number {
+    font-size: 72px;
+  }
+
+}
+
+@media (max-width: 480px) {
+
+  .ch  {
+    width: calc(100% - 28px);
+  }
+
+  .experiment {
+    padding: 12px;
+    box-shadow: 5px 5px 0 var(--sh);
+  }
+
+  .chl h2 {
+    font-size: 36px;
+  }
+
 }

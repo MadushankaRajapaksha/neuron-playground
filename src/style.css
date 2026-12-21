@@ -1,75 +1,89 @@
-:root{
-    --bg:#e8ecf4;
-    --ink:#0f1430;
-    --grid: #d3d9e8;
-    --pink:#ff3d8b;
-    --cyan:#22d3ee;
-    --panel:#0a0e22;
-
+:root {
+  --bg: #e8ecf4;
+  --ink: #0f1430;
+  --grid: #d3d9e8;
+  --pink: #ff3d8b;
+  --cyan: #22d3ee;
+  --panel: #0a0e22;
 }
-*{
- 
-    box-sizing: border-box;
-     
+* {
+  box-sizing: border-box;
 }
 
-body{
-    background: var(--bg);
-    color: var(--ink);
-    font: 19px/1.65 Newsreader, Georgia, serif;
-    background-image:
-    linear-gradient(var(--grid) 1px, transparent 1px),
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font: 19px/1.65 Newsreader, Georgia, serif;
+  background-image: linear-gradient(var(--grid) 1px, transparent 1px),
     linear-gradient(90deg, var(--grid) 1px, transparent 1px);
-    background-size: 28px 28px;
+  background-size: 28px 28px;
 }
 
-header{
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: space-between;
-    align-items: center;
-    position: sticky;
-    background-color: var(--bg);
-    border-bottom: var(--ink) 2px solid;
-    padding: 12px 16px;
-    font: 500 14px Bricolage Grotesque, sans-serif;
+header {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  position: sticky;
+  background-color: var(--bg);
+  border-bottom: var(--ink) 2px solid;
+  padding: 12px 16px;
+  font: 500 14px Bricolage Grotesque, sans-serif;
 }
-header .name{
-    font-weight: 800;
-    font-size: 19px;
+header .name {
+  font-weight: 800;
+  font-size: 19px;
 }
-.hero{
-    max-width: 1100px;
-    margin: auto;
-    padding: 12vh 10px 7vh;
-    border-bottom: var(--ink) 2px dashed;
+header button {
+  font: 500 14px Bricolage Grotesque, sans-serif;
+  border: 2px solid var(--ink);
+  background: transparent;
+  color: var(--ink);
+  border-radius: 99px;
+  padding: 5px 13px;
+  cursor: pointer;
 }
-.hero h1{
-    font: 800 clamp(52px, 12vw, 140px)/.88 Bricolage Grotesque, sans-serif;
-    /* font-size: clamp(52px, 12vw, 140px)/.88;
+.on {
+  background-color: var(--ink);
+  color: var(--bg);
+}
+
+.chips {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+.hero {
+  max-width: 1100px;
+  margin: auto;
+  padding: 12vh 10px 7vh;
+  border-bottom: var(--ink) 2px dashed;
+}
+.hero h1 {
+  font: 800 clamp(52px, 12vw, 140px) / 0.88 Bricolage Grotesque, sans-serif;
+  /* font-size: clamp(52px, 12vw, 140px)/.88;
     font-weight: 800;
     font-family: Bricolage Grotesque, sans-serif; */
-    letter-spacing: -0.045em;
-    margin: 0 0 0.3em;
-    max-width: 9em;
+  letter-spacing: -0.045em;
+  margin: 0 0 0.3em;
+  max-width: 9em;
 }
-.hero p { 
-    max-width: 32em;
-    font-size: 22px;
-    margin:0.4em 0;
-    
+.hero p {
+  max-width: 32em;
+  font-size: 22px;
+  margin: 0.4em 0;
 }
-.key{
-    display: inline-block;
-    gap: 14px;
-    font: 500 15px Bricolage Grotesque, sans-serif;
+.key {
+  display: inline-block;
+  gap: 14px;
+  font: 500 15px Bricolage Grotesque, sans-serif;
 }
 
-.key i{
-    display: inline-block;
-    width: 12px;
-    height: 12px;
-    border-radius: 50%;
-    margin-right: 6px;
-    vertical-align: -1px;
+.key i {
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  margin-right: 6px;
+  vertical-align: -1px;
 }

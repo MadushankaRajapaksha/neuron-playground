@@ -15,9 +15,15 @@
       <span class="name">Neuron Playground</span>
       <div class="chips">
         Data
-        <button data-d="blobs" aria-pressed="true" class="on dataset-button">Blobs</button>
-        <button data-d="rings" aria-pressed="false" class="dataset-button">Ring</button>
-        <button data-d="xor" aria-pressed="false" class="dataset-button">XOR</button>
+        <button data-d="blobs" aria-pressed="true" class="on dataset-button">
+          Blobs
+        </button>
+        <button data-d="rings" aria-pressed="false" class="dataset-button">
+          Ring
+        </button>
+        <button data-d="xor" aria-pressed="false" class="dataset-button">
+          XOR
+        </button>
       </div>
     </header>
     <div class="hero">
@@ -84,16 +90,151 @@
             <div class="ac-fill"></div>
           </div>
         </div>
-        <p
-          class="ex-feedback"
-          id="experiment-feedback"
-          aria-live="polite"
-        >
+        <p class="ex-feedback" id="experiment-feedback" aria-live="polite">
           Move the line to separate the two group
         </p>
         <div class="ex-footer">
           <span>INTERACTIVE EXPERIMENT</span>
           <span>NO. 001</span>
+        </div>
+      </figure>
+    </section>
+    <section class="ch c2">
+      <div class="chl">
+        <span class="ch-num">2</span>
+        <h2>Meet an artificial neuron</h2>
+        <p class="ch-des">
+          A neuron multiplies each input by a weight, adds a bias,then squashes
+          the result into a number between 0 and 1, The weight tilt the
+          boundary,the bias shifts it, and lager weight make its desisions
+          shaper.
+        </p>
+        <div class="neuron-ex">
+          <div class="ex-item">
+            <span class="ex-sym">×</span>
+            <div>
+              <strong>Weight</strong>
+              <p>Control how import each input is</p>
+            </div>
+          </div>
+          <div class="ex-item">
+            <span class="ex-sym">+</span>
+            <div>
+              <strong>Bias</strong>
+              <p>Moves the neuron's decision boundary</p>
+            </div>
+          </div>
+          <div class="ex-item">
+            <span class="ex-sym">σ</span>
+            <div>
+              <strong>Activation</strong>
+              <p>Squashes the result between 0 and 1.</p>
+            </div>
+          </div>
+        </div>
+        <div class="challenge">
+          <span>YOUR CHALLENGE</span>
+          <p>
+            Push the weight to their extremes. Can you make the neuron strongly
+            prefer one color?
+          </p>
+        </div>
+      </div>
+      <figure class="experiment">
+        <div class="ex-header">
+          <span>NEURON LAB</span>
+          <span>02 / 06</span>
+        </div>
+        <div class="ex-instruction">
+          Change the weights and watch the neuron think.
+        </div>
+
+        <div class="neuron-canvas-container">
+          <canvas
+            class="neuron-canvas  "
+            aria-label="Artificial neuron probability visualization"
+          >
+          </canvas>
+
+          <div class="canvas-legend key">
+            <span>
+              <i class="legend-dot magenta" style="background: var(--pink)"></i>
+              Magenta
+            </span>
+            <span>
+              <i class="legend-dot cyan" style="background: var(--cyan)"></i>
+              Cyan
+            </span>
+          </div>
+        </div>
+
+        <div class="controls">
+          <div class="con-header">
+            <span>NEURON PARAMETERS</span>
+            <button id="neuron-reset">Reset</button>
+          </div>
+
+          <div class="slider">
+            <div class="slider-label">
+              <label for="neuron-w1">Weight 01</label>
+              <strong id="w1-value">2.0</strong>
+            </div>
+            <input
+              type="range"
+              id="neuron-w1"
+              min="-8"
+              max="8"
+              step="0.1"
+              value="2"
+            />
+          </div>
+          <div class="slider">
+            <div class="slider-label">
+              <label for="neuron-w2">Weight 02</label>
+              <strong id="w2-value">2.0</strong>
+            </div>
+            <input
+              type="range"
+              id="neuron-w2"
+              min="-8"
+              max="8"
+              step="0.1"
+              value="2"
+            />
+          </div>
+          <div class="slider">
+            <div class="slider-label">
+              <label for="neuron-bias">Bias</label>
+              <strong id="bias-value">-1.0</strong>
+            </div>
+            <input
+              type="range"
+              id="neuron-bias"
+              min="-8"
+              max="8"
+              step="0.1"
+              value="-1"
+            />
+          </div>
+        </div>
+
+        <div class="neuron-out">
+          <div class="out-header">
+            <span>CLASSIFICATION ACCURACY</span>
+            <strong class="neuron-ac">0%</strong>
+          </div>
+
+          <div class="ac-track">
+            <div class="neuron-ac-fil" id="neuron-accuracy-fill"></div>
+          </div>
+        </div>
+        <div class="neuron-feedback feedback" id="neuron-feedback" aria-live="polite">
+          Hover over the map to inspect a neuron calculation.
+        </div>
+
+        <div class="ex-footer">
+          <span>ARTIFICIAL NEURON</span>
+          <span>NO. 002</span>
         </div>
       </figure>
     </section>

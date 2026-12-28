@@ -109,7 +109,7 @@
           boundary,the bias shifts it, and lager weight make its desisions
           shaper.
         </p>
-        <div class="neuron-ex">
+        <div class="neuron-ex ex">
           <div class="ex-item">
             <span class="ex-sym">×</span>
             <div>
@@ -151,7 +151,7 @@
 
         <div class="neuron-canvas-container">
           <canvas
-            class="neuron-canvas  "
+            class="neuron-canvas"
             aria-label="Artificial neuron probability visualization"
           >
           </canvas>
@@ -173,48 +173,49 @@
             <span>NEURON PARAMETERS</span>
             <button id="neuron-reset">Reset</button>
           </div>
-
-          <div class="slider">
-            <div class="slider-label">
-              <label for="neuron-w1">Weight 01</label>
-              <strong id="w1-value">2.0</strong>
+          <div class="sliders">
+            <div class="slider">
+              <div class="slider-label">
+                <label for="neuron-w1">Weight 01</label>
+                <strong id="w1-value">2.0</strong>
+              </div>
+              <input
+                type="range"
+                id="neuron-w1"
+                min="-8"
+                max="8"
+                step="0.1"
+                value="2"
+              />
             </div>
-            <input
-              type="range"
-              id="neuron-w1"
-              min="-8"
-              max="8"
-              step="0.1"
-              value="2"
-            />
-          </div>
-          <div class="slider">
-            <div class="slider-label">
-              <label for="neuron-w2">Weight 02</label>
-              <strong id="w2-value">2.0</strong>
+            <div class="slider">
+              <div class="slider-label">
+                <label for="neuron-w2">Weight 02</label>
+                <strong id="w2-value">2.0</strong>
+              </div>
+              <input
+                type="range"
+                id="neuron-w2"
+                min="-8"
+                max="8"
+                step="0.1"
+                value="2"
+              />
             </div>
-            <input
-              type="range"
-              id="neuron-w2"
-              min="-8"
-              max="8"
-              step="0.1"
-              value="2"
-            />
-          </div>
-          <div class="slider">
-            <div class="slider-label">
-              <label for="neuron-bias">Bias</label>
-              <strong id="bias-value">-1.0</strong>
+            <div class="slider">
+              <div class="slider-label">
+                <label for="neuron-bias">Bias</label>
+                <strong id="bias-value">-1.0</strong>
+              </div>
+              <input
+                type="range"
+                id="neuron-bias"
+                min="-8"
+                max="8"
+                step="0.1"
+                value="-1"
+              />
             </div>
-            <input
-              type="range"
-              id="neuron-bias"
-              min="-8"
-              max="8"
-              step="0.1"
-              value="-1"
-            />
           </div>
         </div>
 
@@ -228,13 +229,154 @@
             <div class="neuron-ac-fil" id="neuron-accuracy-fill"></div>
           </div>
         </div>
-        <div class="neuron-feedback feedback" id="neuron-feedback" aria-live="polite">
-          Hover over the map to inspect a neuron calculation.
+        <div
+          class="neuron-feedback feedback"
+          id="neuron-feedback"
+          aria-live="polite"
+        >
+          <p>Hover over the map to inspect a neuron calculation.</p>
         </div>
 
         <div class="ex-footer">
           <span>ARTIFICIAL NEURON</span>
           <span>NO. 002</span>
+        </div>
+      </figure>
+    </section>
+    <section class="ch ch3">
+      <div class="chl">
+        <span class="ch-num">03</span>
+        <h2>Build a neural network</h2>
+        <p class="ch-des">
+          A single neuron can draw one straight boundray. Put a few neuron
+          together in a hidden layer,then have a final neuron combine their
+          outputs,and the boundry can bend. The weight start out random, so for
+          now the network is just guessing.
+        </p>
+        <div class="network-ex ex">
+          <div class="ex-item">
+            <span class="ex-sym">01</span>
+            <div>
+              <strong>Input Layer</strong>
+              <p>Receives the two measurements: x and y.</p>
+            </div>
+          </div>
+          <div class="ex-item">
+            <span class="ex-sym">02</span>
+            <div>
+              <strong>Hidden layer</strong>
+              <p>Each neuron learns a different combination of inputs.</p>
+            </div>
+          </div>
+          <div class="ex-item">
+            <span class="ex-sym">03</span>
+            <div>
+              <strong>Output layer</strong>
+              <p>Combines those hidden signals into one prediction.</p>
+            </div>
+          </div>
+        </div>
+        <div class="challenge">
+          <span>YOUR CHALLENGE</span>
+          <p>
+            Start with one hidden neuron. Then add more. How does the network's
+            prediction change?
+          </p>
+        </div>
+      </div>
+      <figure class="experiment">
+        <div class="ex-header">
+          <span>NETWORK PLAYGROUND</span>
+          <span>03 / 06</span>
+        </div>
+        <div class="ex-instruction">
+          Hover over the map to send a point through the network.
+        </div>
+        <div class="network-canvas-container">
+          <canvas
+            class="network-canvas"
+            aria-label="Neural network prediction map"
+          >
+            >
+          </canvas>
+        </div>
+        <div class="network-diagram-wrapper">
+          <div class="dg-header">
+            <span>NETWORK ARCHITECTURE</span>
+            <span id="network-architecture-label">2 → 3 → 1</span>
+          </div>
+          <svg
+            id="network-diagram"
+            viewBox="0 0 420 230"
+            role="img"
+            aria-label="Neural network showing input, hidden and output layers"
+          ></svg>
+
+          <div class="network-legend ">
+            <span>
+              <i class="connection-positive"></i>
+              Positive weight
+            </span>
+            <span>
+              <i class="connection-negative"></i>
+              Negative weight
+            </span>
+          </div>
+        </div>
+
+        <div class="controls net-controls">
+          <div class="con-header">
+            <span>NETWORK CONFIGURATION</span>
+            <button id="network-randomize" type="button">Randomize</button>
+          </div>
+          <div class="neuron-con">
+            <div>
+              <span>Hidden neurons</span>
+              <small>More neurons = more learning capacity</small>
+            </div>
+            <div class="neuron-count-con">
+              <button
+                id="network-minus"
+                type="button"
+                aria-label="Remove hidden neuron"
+              >
+                −
+              </button>
+              <strong id="neuron-count">3</strong>
+              <button
+                id="network-plus"
+                type="button"
+                aria-label="Add hidden neuron"
+              >
+                +
+              </button>
+            </div>
+          </div>
+        </div>
+        <div class="network-stats">
+          <div class="net-stat">
+            <span>HIDDEN NEURONS</span>
+            <strong id="net-stat-hidden">3</strong>
+          </div>
+          <div class="net-stat">
+            <span>PARAMETERS</span>
+            <strong id="net-stat-parameters">13</strong>
+          </div>
+          <div class="net-stat">
+            <span>ACCURACY</span>
+            <strong id="net-stat-accuracy">0%</strong>
+          </div>
+        </div>
+        <div
+          class="network-feedback feedback"
+          id="network-feedback"
+          aria-live="polite"
+        >
+          <p>Hover over the map to inspect a prediction.</p>
+        </div>
+        <div class="ex-footer">
+          <span>CONNECTED NEURONS</span>
+          <span>NO. 003</span>
         </div>
       </figure>
     </section>

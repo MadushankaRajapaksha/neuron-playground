@@ -1,5 +1,7 @@
 const state = {
   dataset: "blobs",
+  width: 0,
+  height: 0,
 
   points: [],
 
@@ -20,6 +22,18 @@ const neuronState = {
   height: 0,
 };
 
+const networkState = {
+  hidden: 3,
+  weights: [],
+  hiddenBiases: [],
+  outputWeight: [],
+  outputBias: 0,
+  points: [],
+  mouse: null,
+  width: 0,
+  height: 0,
+};
+
 // helper func select
 const $ = (e) => document.querySelector(e);
 
@@ -35,6 +49,11 @@ const datasetButtons = $(".chips").querySelectorAll(".dataset-button");
 const canvas = $(".pattern-canvas");
 const ctx = canvas.getContext("2d");
 
+const networkCanvas = $(".network-canvas");
+const networkCtx = networkCanvas.getContext("2d");
+const networkDiagram = $("#network-diagram");
+const networkFeedback = $(".network-feedback");
+
 //  * dataset genration
 
 /**
@@ -48,12 +67,12 @@ function generateBlobs() {
     points.push({
       x: randomBetween(-0.85, -0.2),
       y: randomBetween(-0.8, 0.8),
-      c: 0,
+      color: 0,
     });
     points.push({
       x: randomBetween(0.2, 0.85),
       y: randomBetween(-0.8, 0.8),
-      c: 1,
+      color: 1,
     });
   }
   return points;
@@ -76,12 +95,12 @@ function generateRing() {
     points.push({
       x: Math.cos(angle1) * innerRadius,
       y: Math.sin(angle1) * innerRadius,
-      c: 0,
+      color: 0,
     });
     points.push({
       x: Math.cos(angle2) * outerRadius,
       y: Math.sin(angle2) * outerRadius,
-      c: 1,
+      color: 1,
     });
   }
 
@@ -99,28 +118,27 @@ function generateXOR() {
     points.push({
       x: randomBetween(-0.85, -0.2),
       y: randomBetween(0.2, 0.85),
-      c: 0,
+      color: 0,
     });
     points.push({
       x: randomBetween(0.2, 0.85),
       y: randomBetween(-0.85, -0.2),
-      c: 0,
+      color: 0,
     });
 
     points.push({
       x: randomBetween(0.2, 0.85),
       y: randomBetween(0.2, 0.85),
-      c: 1,
+      color: 1,
     });
     points.push({
       x: randomBetween(-0.85, -0.2),
       y: randomBetween(-0.85, -0.2),
-      c: 1,
+      color: 1,
     });
   }
   return points;
 }
- 
 
 function selectDataset(name) {
   state.dataset = name;
@@ -148,7 +166,7 @@ function selectDataset(name) {
 
 // canvas
 
-function resizeCanvas() {
+function resizeCanvas(canvas, ctx, state) {
   const rect = canvas.getBoundingClientRect();
 
   const pixelRatio = Math.min(window.devicePixelRatio || 1, 2);
@@ -158,9 +176,13 @@ function resizeCanvas() {
 
   ctx.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
 
+  if (state) {
+    state.width = rect.width;
+    state.height = rect.height;
+  }
+
   render();
 }
-
 function mapX(x, width) {
   return ((x + 1) / 2) * width;
 }
@@ -221,25 +243,25 @@ function drawBg(width, height) {
 /**
  * drwa data points ctx
  */
-function drawPoints(width, height) {
-  state.points.forEach((p) => {
-    const x = mapX(p.x, width);
-    const y = mapY(p.y, height);
+// function drawPoints(width, height) {
+//   state.points.forEach((p) => {
+//     const x = mapX(p.x, width);
+//     const y = mapY(p.y, height);
 
-    const radius = Math.max(3.5, width / 75);
+//     const radius = Math.max(3.5, width / 75);
 
-    ctx.beginPath();
-    ctx.arc(x, y, radius, 0, Math.PI * 2);
+//     ctx.beginPath();
+//     ctx.arc(x, y, radius, 0, Math.PI * 2);
 
-    ctx.fillStyle = p.c === 0 ? "#ff3d8b " : "#22d3ee";
-    ctx.fill();
+//     ctx.fillStyle = p.c === 0 ? "#ff3d8b " : "#22d3ee";
+//     ctx.fill();
 
-    ctx.strokeStyle = "rgba(255,255,255,0.7)";
-    ctx.lineWidth = 1;
+//     ctx.strokeStyle = "rgba(255,255,255,0.7)";
+//     ctx.lineWidth = 1;
 
-    ctx.stroke();
-  });
-}
+//     ctx.stroke();
+//   });
+// }
 
 function getSide(point) {
   const start = state.line.start;
@@ -307,7 +329,7 @@ function calculateAccuray() {
   let correct = 0;
   state.points.forEach((point) => {
     const prediction = predict(point);
-    if (prediction === point.c) {
+    if (prediction === point.color) {
       correct++;
     }
   });
@@ -353,26 +375,48 @@ function render() {
 
   drawBg(width, height);
 
-  drawPoints(width, height);
+  const dataState = state;
+  const dataCtx = ctx;
+  dataState.width = width;
+  dataState.height = height;
+
+  drawPoint(dataCtx, dataState);
 
   drawBoundary(width, height);
 
   updateAccuracy();
 
   // neuron render()
-  if (!neuronState.width || !neuronState.height) {
-    return;
+  if (neuronState.width && neuronState.height) {
+    drawNeuronBg(neuronCtx, neuronState);
+    drawHeatmap(
+      neuronCtx,
+      neuronState.width,
+      neuronState.height,
+      70,
+      nuronPrediction
+    );
+    drawPoint(neuronCtx, neuronState);
+    drawHover(neuronCtx, neuronState, nuronPrediction);
+    updateNeuronFeedback();
   }
 
-  drawNeuronBg()
-
-  drawNeuronHeatmap();
-
-  drawNeuronPoints();
-
-  drawNeuronHover();
-
-  updateNeuronFeedback();
+  // neuron network
+  if (networkState.width && networkState.height) {
+    drawNeuronBg(networkCtx, networkState);
+    drawHeatmap(
+      networkCtx,
+      networkState.width,
+      networkState.height,
+      65,
+      getNetworkPrediction
+    );
+    drawPoint(networkCtx, networkState);
+    drawHover(networkCtx, networkState, getNetworkPrediction);
+    drawNetworkDiagram();
+    updateNetworkStats();
+    updateNetworkFeedback();
+  }
 }
 
 // drag handdle
@@ -418,7 +462,6 @@ datasetButtons.forEach((button) => {
     selectDataset(button.dataset.d);
   });
 });
-
 
 // chapter 2
 
@@ -534,11 +577,9 @@ function resizeNeuronCanvas() {
  * Draw bg - neuron
  */
 
-function drawNeuronBg() {
-  const ctx = neuronCtx;
-
-  const width = neuronState.width;
-  const height = neuronState.height;
+function drawNeuronBg(ctx, state) {
+  const width = state.width;
+  const height = state.height;
 
   ctx.fillStyle = "#0a0e22";
 
@@ -582,22 +623,53 @@ function drawNeuronBg() {
  * Draw neuron heatmap
  */
 
-function drawNeuronHeatmap() {
-  const width = neuronState.width;
-  const height = neuronState.height;
+// function drawNeuronHeatmap() {
+//   const width = neuronState.width;
+//   const height = neuronState.height;
 
-  const resolution = 70;
+//   const resolution = 70;
 
+//   const cellWidth = width / resolution;
+//   const cellHeight = height / resolution;
+
+//   const ctx = neuronCtx;
+
+//   for (let row = 0; row < resolution; row++) {
+//     for (let col = 0; col < resolution; col++) {
+//       const x = (col / (resolution - 1)) * 2 - 1;
+//       const y = 1 - (row / (resolution - 1)) * 2;
+//       const prediction = nuronPrediction(x, y);
+
+//       const red = 255 + (34 - 255) * prediction;
+//       const green = 61 + (211 - 61) * prediction;
+//       const blue = 139 + (238 - 139) * prediction;
+
+//       ctx.fillStyle = `rgba(
+//         ${red},
+//         ${green},
+//         ${blue},
+//         0.55
+//       )`;
+
+//       ctx.fillRect(
+//         col * cellWidth,
+//         row * cellHeight,
+//         cellWidth + 1,
+//         cellHeight + 1
+//       );
+//     }
+//   }
+// }
+
+function drawHeatmap(ctx, width, height, resolution, predict) {
   const cellWidth = width / resolution;
-  const cellHeight = width / resolution;
-
-  const ctx = neuronCtx;
+  const cellHeight = height / resolution;
 
   for (let row = 0; row < resolution; row++) {
     for (let col = 0; col < resolution; col++) {
       const x = (col / (resolution - 1)) * 2 - 1;
       const y = 1 - (row / (resolution - 1)) * 2;
-      const prediction = nuronPrediction(x, y);
+      const prediction = predict(x, y);
 
       const red = 255 + (34 - 255) * prediction;
       const green = 61 + (211 - 61) * prediction;
@@ -620,19 +692,19 @@ function drawNeuronHeatmap() {
   }
 }
 
-function drawNeuronPoints() {
-  const ctx = neuronCtx;
-  neuronState.points.forEach((point) => {
-    const x = mapX(point.x, neuronState.width);
-    const y = mapY(point.y, neuronState.height);
+function drawPoint(ctx, state) {
+  state.points.forEach((point) => {
+    const x = mapX(point.x, state.width);
+    const y = mapY(point.y, state.height);
 
-    const color = point.color === 1 ? "#22d3ee" : "#ff3d8b";
+    // const color = point.color === 1 ? "#22d3ee" : "#ff3d8b";
 
     ctx.beginPath();
 
     ctx.arc(x, y, 5, 0, Math.PI * 2);
 
-    ctx.fillStyle = color;
+    ctx.fillStyle = point.color === 1 ? "#22d3ee" : "#ff3d8b";
+
     ctx.fill();
 
     ctx.strokeStyle = "rgba(255,255,255,0.9)";
@@ -656,6 +728,52 @@ function drawNeuronHover() {
 
   ctx.beginPath();
 
+  ctx.arc(x, y, 14, 0, Math.PI * 2);
+
+  ctx.strokeStyle = "#ffffff";
+  ctx.lineWidth = 2.5;
+  ctx.stroke();
+
+  // inner dot
+  ctx.beginPath();
+  ctx.arc(x, y, 3, 0, Math.PI * 2);
+  ctx.fillStyle = "#ffffff";
+  ctx.fill();
+
+  const label = `${Math.round(prediction * 100)}%`;
+
+  ctx.font = "bold 14px 'Bricolage Grotesque', sans-serif";
+  const textWidth = ctx.measureText(label).width;
+
+  const labelX = Math.min(
+    neuronState.width - textWidth - 20,
+    Math.max(5, x + 15)
+  );
+
+  const labelY = Math.max(20, y - 15);
+  ctx.fillStyle = "#0a0e22";
+
+  ctx.fillRect(labelX - 5, labelY - 14, textWidth + 10, 22);
+
+  ctx.fillStyle = "#ffffff";
+
+  ctx.fillText(label, labelX, labelY + 2);
+}
+
+function drawHover(ctx, state, predict) {
+  const point = state.mouse;
+
+  if (!point) return;
+
+  // const ctx = neuronCtx;
+
+  const x = mapX(point.x, state.width);
+  const y = mapY(point.y, state.height);
+
+  const prediction = predict(point.x, point.y);
+
+  ctx.beginPath();
+
   ctx.arc(x, y, 12, 0, Math.PI * 2);
 
   ctx.strokeStyle = "#ffffff";
@@ -668,10 +786,7 @@ function drawNeuronHover() {
   ctx.font = "bold 12px sans-serif";
   const textWidth = ctx.measureText(label).width;
 
-  const labelX = Math.min(
-    neuronState.width - textWidth - 20,
-    Math.max(5, x + 15)
-  );
+  const labelX = Math.min(state.width - textWidth - 20, Math.max(5, x + 15));
 
   const labelY = Math.max(20, y - 15);
   ctx.fillStyle = "#0a0e22";
@@ -699,13 +814,12 @@ function calculateneuronAccuracy() {
   return correct / neuronState.points.length;
 }
 
-
-
 // update feadbaack .
 
 function updateNeuronFeedback() {
-  const accuracy = calculateneuronAccuracy()
+  const accuracy = calculateneuronAccuracy();
   const percentage = Math.round(accuracy * 100);
+  const panel = $(".feedback");
 
   $(".neuron-ac").textContent = `${percentage}%`;
   $("#neuron-accuracy-fill").style.width = `${percentage}%`;
@@ -713,8 +827,8 @@ function updateNeuronFeedback() {
   const point = neuronState.mouse;
 
   if (!point) {
-    $(".neuron-feedback").innerHTML =
-      "Hover over the map to inspect a neuron calculation.";
+    panel.classList.remove("is-visible");
+    
     return;
   }
 
@@ -732,33 +846,32 @@ function updateNeuronFeedback() {
   const prediction = output >= 0.5 ? "Cyan" : "Magenta";
   const confidence = Math.round((output >= 0.5 ? output : 1 - output) * 100);
   $(".neuron-feedback").innerHTML = `
-  <strong>NEURON CALCULATION</strong><br>
-  (${point.x.toFixed(2)} × ${w1.toFixed(1)})
+  <strong class="header">NEURON CALCULATION</strong> 
+  <p>(${point.x.toFixed(2)} × ${w1.toFixed(1)})
     +
     (${point.y.toFixed(2)} × ${w2.toFixed(1)})
     +
     ${bias.toFixed(1)}
-
     =
-
     <span class="feedback-number">
       ${tot.toFixed(2)}
     </span>
-
-    <br>
-
+    <p>
+  
     Sigmoid output:
     <strong>${output.toFixed(3)}</strong>
 
-    <br>
+    
 
-     Prediction:
+    Prediction:
     <strong>${prediction}</strong>
 
     · Confidence:
     <strong>${confidence}%</strong>
 
   `;
+  panel.classList.add("is-visible");
+  
 }
 
 function updateNeuronValues() {
@@ -788,11 +901,9 @@ $("#neuron-reset").addEventListener("click", () => {
   updateNeuronValues();
 });
 
+// canvas hover
 
-// canvas hover 
-
-
-neuronCanvas.addEventListener("pointermove", event => {
+neuronCanvas.addEventListener("pointermove", (event) => {
   const rect = neuronCanvas.getBoundingClientRect();
 
   const x = (event.clientX - rect.left) / rect.width;
@@ -803,41 +914,346 @@ neuronCanvas.addEventListener("pointermove", event => {
     x: x * 2 - 1,
     y: 1 - y * 2,
   };
-  render()
-
-
+  render();
 });
 
 neuronCanvas.addEventListener("pointerleave", () => {
   neuronState.mouse = null;
 
-  render()
+  render();
 });
 
-function refreshNeuronDataset(){
-  neuronState.points = generateNuronPoints(
-    getNeuronDataset()
-  )
-  render()
+function refreshNeuronDataset() {
+  neuronState.points = generateNuronPoints(getNeuronDataset());
+  networkState.points = neuronState.points;
+  render();
 }
 
-
-// resize 
+// resize
 const neuronResizeObserver = new ResizeObserver(() => {
   resizeNeuronCanvas();
 });
 
 neuronResizeObserver.observe(neuronCanvas);
 
-
 // ----------------
 
+/**
+ * random weight generator
+ *
+ */
+
+function networkRandomWeight() {
+  return (Math.random() * 2 - 1) * 1.2;
+}
+
+function initNetwork() {
+  const count = networkState.hidden;
+
+  networkState.weights = [];
+  networkState.hiddenBiases = [];
+  networkState.outputWeight = [];
+
+  for (let i = 0; i < count; i++) {
+    networkState.weights.push([networkRandomWeight(), networkRandomWeight()]);
+    networkState.hiddenBiases.push(networkRandomWeight() * 0.3);
+    networkState.outputWeight.push(networkRandomWeight());
+  }
+
+  networkState.outputBias = networkRandomWeight() * 0.3;
+
+  render();
+}
+/**
+ * forwerd propergation
+ */
+
+function networkForwerd(x, y) {
+  const hiddenOutputs = [];
+
+  for (let i = 0; i < networkState.hidden; i++) {
+    const weights = networkState.weights[i];
+    const bias = networkState.hiddenBiases[i];
+    const z = x * weights[0] + y * weights[1] + bias;
+    hiddenOutputs.push(Math.tanh(z));
+  }
+
+  let outputSum = networkState.outputBias;
+  for (let i = 0; i < networkState.hidden; i++) {
+    outputSum += hiddenOutputs[i] * networkState.outputWeight[i];
+  }
+
+  const prediction = sigmoid(outputSum);
+
+  return { hidden: hiddenOutputs, output: prediction, weightedSum: outputSum };
+}
+
+function getNetworkPrediction(x, y) {
+  return networkForwerd(x, y).output;
+}
+
+// calculate accuracy
+function calculateNetworkAccuracy() {
+  const points = neuronState.points;
+  if (!points.length) return 0;
+
+  let correct = 0;
+
+  for (const point of points) {
+    const output = getNetworkPrediction(point.x, point.y);
+
+    const predictedClass = output >= 0.5 ? 1 : 0;
+
+    if (predictedClass === point.color) {
+      correct++;
+    }
+  }
+  return correct / points.length;
+}
+
+function drawNetworkDiagram() {
+  const count = networkState.hidden;
+
+  const centerX = 210;
+  const inputX = 55;
+  const hiddenX = 210;
+  const outputX = 365;
+
+  const inputY = [85, 150];
+  const outputY = 118;
+
+  const hiddenGap = Math.min(42, 150 / count);
+
+  const hiddenStart = 118 - ((count - 1) * hiddenGap) / 2;
+
+  let svg = "";
+
+  function connectionColor(weight) {
+    return weight >= 0 ? "#22d3ee" : "#ff3d8b";
+  }
+
+  function connectionWidth(weight) {
+    return Math.min(5, 0.8 + Math.abs(weight) * 2);
+  }
+
+  for (let i = 0; i < count; i++) {
+    const y = hiddenStart + i * hiddenGap;
+
+    for (let j = 0; j < 2; j++) {
+      const weight = networkState.weights[i][j];
+
+      svg += `
+        <line
+          x1="${inputX}"
+          y1="${inputY[j]}"
+          x2="${hiddenX}"
+          y2="${y}"
+          stroke="${connectionColor(weight)}"
+          stroke-width="${connectionWidth(weight)}"
+          opacity="0.85"
+        />
+      `;
+    }
+  }
+
+  for (let i = 0; i < count; i++) {
+    const y = hiddenStart + i * hiddenGap;
+
+    const weight = networkState.outputWeight[i];
+
+    svg += `
+      <line
+        x1="${hiddenX}"
+        y1="${y}"
+        x2="${outputX}"
+        y2="${outputY}"
+        stroke="${connectionColor(weight)}"
+        stroke-width="${connectionWidth(weight)}"
+        opacity="0.85"
+      />
+    `;
+  }
+
+  function node(x, y, radius, fill, label) {
+    return `
+      <circle
+        cx="${x}"
+        cy="${y}"
+        r="${radius}"
+        fill="${fill}"
+        stroke="#8795c4"
+        stroke-width="1.5"
+      />
+
+      <text
+        x="${x}"
+        y="${y + 3.5}"
+        text-anchor="middle"
+        font-size="10"
+        fill="#ffffff">
+        ${label}
+      </text>
+    `;
+  }
+  // Input nodes
+
+  svg += node(inputX, inputY[0], 15, "#24345b", "x₁");
+  svg += node(inputX, inputY[1], 15, "#24345b", "x₂");
+
+  //hidden nodes
+
+  for (let i = 0; i < count; i++) {
+    const y = hiddenStart + i * hiddenGap;
+    const activation = networkState.mouse
+      ? networkForwerd(networkState.mouse.x, networkState.mouse.y).hidden[i]
+      : 0;
+
+    const opacity = Math.abs(activation);
+
+    const fill =
+      activation >= 0
+        ? `rgba(34,211,238,${0.2 + opacity * 0.8})`
+        : `rgba(255,61,139,${0.2 + opacity * 0.8})`;
+
+    svg += node(hiddenX, y, 13, fill, "");
+  }
+
+  // output node
+  let outputLable = "y";
+  let outputFill = "#24345b";
+
+  if (networkState.mouse) {
+    const result = networkForwerd(networkState.mouse.x, networkState.mouse.y);
+
+    outputLable = `${Math.round(result.output * 100)}%`;
+    outputFill = result.output >= 0.5 ? "#0e8298" : "#a5285b";
+  }
+  svg += node(outputX, outputY, 17, outputFill, outputLable);
+
+  svg += `
+    <g
+      fill="#8795c4"
+      font-size="11"
+      text-anchor="middle">
+
+      <text x="${inputX}" y="208">INPUT</text>
+      <text x="${hiddenX}" y="208">HIDDEN</text>
+      <text x="${outputX}" y="208">OUTPUT</text>
+
+    </g>
+  `;
+
+  networkDiagram.innerHTML = svg;
+}
+
+function updateNetworkStats() {
+  const hidden = networkState.hidden;
+
+  // 2H input weights + H hidden biases
+  // + H output weights + 1 output bias
+
+  const parameters = 4 * hidden + 1;
+
+  const accuracy = calculateNetworkAccuracy();
+
+  $("#neuron-count").textContent = hidden;
+  $("#network-architecture-label").textContent = `2 → ${hidden} → 1`;
+  $("#net-stat-hidden").textContent = hidden;
+  $("#net-stat-parameters").textContent = parameters;
+  $("#net-stat-accuracy").textContent = `${Math.round(accuracy * 100)}%`;
+}
+function updateNetworkFeedback() {
+  const point = networkState.mouse;
+  const panel = $(".network-feedback");
+
+  if (!point) {
+    panel.classList.remove("is-visible");
+    return;
+  }
+
+  const result = networkForwerd(point.x, point.y);
+
+  const hiddenValues = result.hidden
+    .map((value, index) => {
+      return `H${index + 1}: ${value.toFixed(2)}`;
+    })
+    .join(" · ");
+
+  const output = result.output;
+
+  const prediction = output >= 0.5 ? "Cyan" : "Magenta";
+  const chipClass = output >= 0.5 ? "cyan" : "magenta";
+
+  $(".network-feedback").innerHTML = `
+    <strong>FORWARD PROPAGATION</strong>
+    <p>Input: <strong>${point.x.toFixed(2)}, ${point.y.toFixed(2)}</strong></p>
+    <p>Hidden outputs: <span class="feedback-number">${hiddenValues}</span></p>
+    <p>Final output: <strong>${output.toFixed(3)}</strong></p>
+    <p>Prediction: <span class="pred-chip ${chipClass}">${prediction}</span></p>
+  `;
+  panel.classList.add("is-visible");
+}
+
+// handle nuron controls
+
+$("#network-minus").addEventListener("click", () => {
+  if (networkState.hidden <= 1) return;
+
+  networkState.hidden--;
+
+  initNetwork();
+});
+$("#network-plus").addEventListener("click", () => {
+  if (networkState.hidden >= 6) return;
+
+  networkState.hidden++;
+
+  initNetwork();
+});
+$("#network-randomize").addEventListener("click", () => {
+  initNetwork();
+});
+
+networkCanvas.addEventListener("pointermove", (event) => {
+  const rect = networkCanvas.getBoundingClientRect();
+
+  const x = (event.clientX - rect.left) / rect.width;
+
+  const y = (event.clientY - rect.top) / rect.height;
+
+  networkState.mouse = {
+    x: x * 2 - 1,
+
+    y: 1 - y * 2,
+  };
+
+  render();
+});
+
+networkCanvas.addEventListener("pointerleave", () => {
+  networkState.mouse = null;
+  render();
+});
+const networkResizeObserver = new ResizeObserver(() => {
+  resizeCanvas(networkCanvas, networkCtx, networkState);
+});
+
+networkResizeObserver.observe(networkCanvas);
+
 // INIT
-window.addEventListener("resize", resizeCanvas);
+window.addEventListener("resize", () => {
+  resizeCanvas(canvas, ctx);
+  resizeNeuronCanvas();
+  resizeCanvas(networkCanvas, networkCtx, networkState);
+});
+
+initNetwork();
+neuronState.points = generateNuronPoints(state.dataset);
+networkState.points = neuronState.points;
+
 selectDataset("blobs");
-resizeCanvas();
+resizeCanvas(canvas, ctx);
+updateNeuronValues();
+resizeNeuronCanvas();
 
-
-neuronState.points = generateNuronPoints(state.dataset)
-updateNeuronValues()
-resizeNeuronCanvas()
+resizeCanvas(networkCanvas, networkCtx, networkState);

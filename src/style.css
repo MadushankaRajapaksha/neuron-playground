@@ -553,22 +553,22 @@ header button {
 
   margin-top: 17px;
 }
-.net-stat{min-width: 0;}
+.net-stat {
+  min-width: 0;
+}
 
-.net-stat span{
+.net-stat span {
   display: block;
   color: #8795c4;
   font-size: 9px;
   letter-spacing: 0.04em;
 }
-.net-stat strong{
+.net-stat strong {
   display: block;
   margin-top: 4px;
   color: #fff;
   font-size: 18px;
   font-variant-numeric: tabular-nums;
-
-
 }
 
 .feedback {
@@ -584,20 +584,19 @@ header button {
   position: fixed;
   left: 4%;
   bottom: 24px;
-  transform: translateX(-120%);  
+  transform: translateX(-120%);
   opacity: 0;
   pointer-events: none;
   transition: transform 0.4s cubic-bezier(0.2, 0.9, 0.3, 1.15),
-              opacity 0.3s ease;
+    opacity 0.3s ease;
   z-index: 90;
   width: min(560px, calc(100% - 32px));
   box-shadow: 0 12px 32px rgba(10, 14, 34, 0.55);
 }
 
-.feedback.is-visible{
+.feedback.is-visible {
   transform: translateX(-10%);
   opacity: 1;
-
 }
 
 .feedback strong {
@@ -638,10 +637,152 @@ header button {
   color: #0a0e22;
 }
 
-.ch3 .experiment{
+.ch3 .experiment {
   display: grid;
   grid-template-columns: 1fr;
   gap: 18px;
+}
+.training-status {
+  padding: 6px 10px;
+  border: 1px solid var(--grid);
+  border-radius: 30px;
+  color: var(--mute);
+  font-size: 10px;
+  font-weight: 800;
+}
+.training-status.is-running {
+  color: #22c55e;
+  border-color: #22c55e;
+}
+
+.loss-chart-wrapper {
+  padding: 15px;
+  border: 1px solid var(--grid);
+  border-radius: 12px;
+  background: var(--panel);
+}
+.loss-chart-heading {
+  color: var(--pt);
+  letter-spacing: 0.5px;
+}
+
+.loss-chart-heading span:last-child {
+  opacity: 0.6;
+  font-weight: 500;
+  letter-spacing: 0;
+}
+
+#loss-canvas {
+  display: block;
+  width: 100%;
+  height: 180px;
+  margin-top: 12px;
+}
+
+.training-prog {
+  margin-top: 20px;
+}
+.training-prog-label {
+  margin-bottom: 9px;
+  letter-spacing: 0;
+}
+.training-progress-track {
+  height: 7px;
+  overflow: hidden;
+  border-radius: 20px;
+  background: var(--grid);
+}
+#training-progress-fill {
+  width: 0%;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, var(--a), var(--b));
+  transition: width 0.2s ease;
+}
+.training-controls {
+  display: flex;
+  gap: 10px;
+  margin-top: 20px;
+}
+.training-controls button {
+  min-height: 42px;
+  padding: 0 17px;
+  border: 1px solid var(--grid);
+  border-radius: 8px;
+  cursor: pointer;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 750;
+}
+.training-primary {
+  flex: 1;
+  color: white;
+  background: var(--a);
+  border-color: var(--a) !important;
+}
+
+.training-secondary {
+  color: var(--bg);
+  background: transparent;
+}
+
+.learing-rate-con {
+  margin-top: 24px;
+}
+.learing-rate-con label {
+  font-size: 13px;
+  font-weight: 750;
+}
+
+.learing-rate-con strong {
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+#learning-rate {
+  width: 100%;
+  margin: 15px 0 5px;
+  accent-color: var(--a);
+  cursor: pointer;
+}
+.learing-rate-con p {
+  margin: 5px 0 0;
+  color: var(--mute);
+  font-size: 11px;
+  line-height: 1.6;
+}
+
+.training-metrics {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  margin: 22px 0;
+}
+.training-metric {
+  padding: 13px;
+  border: 1px solid var(--grid);
+  border-radius: 10px;
+}
+.training-metric span {
+  display: block;
+  color: var(--mute);
+  font-size: 11px;
+}
+.training-metric strong {
+  display: block;
+  margin-top: 7px;
+  font-size: 21px;
+  font-variant-numeric: tabular-nums;
+}
+
+.training-feedback {
+  background: #0d1230;
+  border: 1px solid var(--pb);
+  border-left: 3px solid var(--cyan);
+  border-radius: 6px;
+  padding: 14px 16px;
+  font-size: 13px;
+  line-height: 1.7;
+  color: #aab6d5;
 }
 
 @media (max-width: 850px) {
@@ -674,12 +815,23 @@ header button {
   .neuron-con {
     align-items: flex-start;
   }
-  .net-stat span{
+  .net-stat span {
     font-size: 15px;
-
   }
-  .net-stat strong{
+  .net-stat strong {
     font-size: 15px;
+  }
+
+  .training-metric {
+    padding: 10px;
+  }
+
+  .training-metric strong {
+    font-size: 17px;
+  }
+
+  .training-controls {
+    flex-direction: column;
   }
 }
 
@@ -696,12 +848,11 @@ header button {
   .chl h2 {
     font-size: 36px;
   }
-  .feedback{
+  .feedback {
     left: 10%;
     bottom: 12px;
     width: calc(100% - 24px);
     font-size: 12px;
     padding: 12px;
-     
   }
 }

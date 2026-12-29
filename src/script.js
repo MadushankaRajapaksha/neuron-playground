@@ -828,7 +828,7 @@ function updateNeuronFeedback() {
 
   if (!point) {
     panel.classList.remove("is-visible");
-    
+
     return;
   }
 
@@ -871,7 +871,6 @@ function updateNeuronFeedback() {
 
   `;
   panel.classList.add("is-visible");
-  
 }
 
 function updateNeuronValues() {
@@ -1239,6 +1238,412 @@ const networkResizeObserver = new ResizeObserver(() => {
 });
 
 networkResizeObserver.observe(networkCanvas);
+
+// ch4
+
+(() => {
+  const lossCanvas = $(".loss-canvas");
+  if (!lossCanvas) return;
+  const lossCtx = lossCanvas.getContext("2d");
+
+  const MAX_EPOCHS = 500;
+  const SAMPLES_PER_FRAME = 12;
+
+  let isTraining = false;
+  let animationId = null;
+
+  let epoch = 0;
+  let sampleIndex = 0;
+
+  let trainingPoints = [];
+  let lossHistory = [];
+
+  let learningRate = Number($("#learning-rate").value);
+
+  let initialWeights = null;
+
+  function saveInitialWeights() {
+    initialWeights = {
+      weights: [...networkState.weights],
+      hiddenBiases: [...networkState.hiddenBiases],
+      outputWeight: [...networkState.outputWeight],
+      outputBias: networkState.outputBias,
+    };
+  }
+
+  function restoreInitialWeights() {
+    if (!initialWeights) return;
+
+    networkState.weights = [...initialWeights.weights];
+    networkState.hiddenBiases = [...initialWeights.hiddenBiases];
+    networkState.outputWeight = [...initialWeights.outputWeight];
+    networkState.outputBias = initialWeights.outputBias;
+  }
+
+  function getTarget(point) {
+    return Number(point.color ?? point.label ?? point.class ?? point.target);
+  }
+  function shufflePoints(points) {
+    const shuffled = [...points];
+
+    for (let i = shuffled.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+
+      [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+    }
+
+    return shuffled;
+  }
+
+  function calculateLoss() {
+    if (!neuronState.points.length) return 0;
+
+    let totalLoss = 0;
+    const epsilon = 1e-7;
+
+    for (const point of neuronState.points) {
+      const prediction = networkForwerd(point.x, point.y).output;
+
+      const target = getTarget(point);
+
+      const safePrediction = Math.min(
+        1 - epsilon,
+        Math.max(epsilon, prediction)
+      );
+
+      totalLoss += -(
+        target * Math.log(safePrediction) +
+        (1 - target) * Math.log(1 - safePrediction)
+      );
+    }
+    return totalLoss / neuronState.points.length;
+  }
+
+  function calculateAccuracy() {
+    const points = neuronState.points;
+    if (!points.length) return 0;
+
+    let correct = 0;
+
+    for (const point of points) {
+      const prediction = networkForwerd(point.x, point.y).output;
+      const predictedClass = prediction >= 0.5 ? 1 : 0;
+      if (predictedClass == getTarget(point)) {
+        correct++;
+      }
+    }
+
+    return (correct / points.length) * 100;
+  }
+
+  /* 
+  BACKPROPERGATION
+
+  FOWERD:
+    z = x*w1 + y*w2 + bias
+    hidden = tanh(z)
+    output = sigmoid(sum(hidden * outputWeights) + outputBias)
+  
+   Backward:
+      outputError = prediction - target
+  
+  
+  */
+
+  function trainOnPoint(point) {
+    const x = point.x;
+    const y = point.y;
+
+    const target = getTarget(point);
+
+    const results = networkForwerd(x, y);
+
+    const hiddenActivations = results.hidden;
+    const prediction = results.output;
+
+    const outputErr = prediction - target;
+
+    const oldOutputWeights = [...networkState.outputWeight];
+
+    // calc hidden layer errs
+
+    const hiddenErrs = hiddenActivations.map((activation, index) => {
+      const outputErrForHidden = outputErr * oldOutputWeights[index];
+
+      return outputErrForHidden * (1 - activation * activation);
+    });
+
+    // update output weight
+
+    for (let i = 0; i < networkState.hidden; i++) {
+      networkState.outputWeight[i] -=
+        learningRate * outputErr * hiddenActivations[i];
+    }
+
+    networkState.outputBias -= learningRate * outputErr;
+
+    // update hidden weigth and bias
+
+    for (let i = 0; i < networkState.hidden; i++) {
+      const err = hiddenErrs[i];
+
+      networkState.weights[i][0] -= learningRate * err * x;
+      networkState.weights[i][1] -= learningRate * err * y;
+      networkState.hiddenBiases[i] -= learningRate * err;
+    }
+  }
+
+  function drawLossChart() {
+    const rect = lossCanvas.getBoundingClientRect();
+    if (!rect.width || !rect.height) return;
+
+    const dpr = window.devicePixelRatio || 1;
+
+    lossCanvas.width = rect.width * dpr;
+    lossCanvas.height = rect.height * dpr;
+
+    lossCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+    const width = rect.width;
+    const height = rect.height;
+
+    lossCtx.clearRect(0, 0, width, height);
+
+    const padding = {
+      top: 12,
+      right: 10,
+      bottom: 20,
+      left: 32,
+    };
+
+    const chartWidth = width - padding.left - padding.right;
+    const chartHeight = height - padding.top - padding.bottom;
+
+    lossCtx.strokeStyle = "rgba(255,255,255,0.10)";
+    lossCtx.lineWidth = 1;
+
+    for (let i = 0; i <= 4; i++) {
+      const y = padding.top + (chartHeight / 4) * i;
+
+      lossCtx.beginPath();
+      lossCtx.moveTo(padding.left, y);
+      lossCtx.lineTo(width - padding.right, y);
+      lossCtx.stroke();
+    }
+
+    if (!lossHistory.length) return;
+
+    const maxLoss = Math.max(1, ...lossHistory);
+
+    lossCtx.beginPath();
+    lossHistory.forEach((value, index) => {
+      const x =
+        padding.left +
+        (index / Math.max(1, lossHistory.length - 1)) * chartWidth;
+
+      const y = padding.top + chartHeight - (value / maxLoss) * chartHeight;
+
+      if (index === 0) {
+        lossCtx.moveTo(x, y);
+      } else {
+        lossCtx.lineTo(x, y);
+      }
+    });
+
+    lossCtx.strokeStyle = "#22d3ee";
+    lossCtx.lineWidth = 2.5;
+    lossCtx.lineJoin = "round";
+    lossCtx.stroke();
+
+    const lastValue = lossHistory[lossHistory.length - 1];
+
+    const lastX = padding.left + chartWidth;
+    const lastY =
+      padding.top + chartHeight - (lastValue / maxLoss) * chartHeight;
+
+    lossCtx.beginPath();
+    lossCtx.arc(lastX, lastY, 4, 0, Math.PI * 2);
+    lossCtx.fillStyle = "#ff3d8b";
+    lossCtx.fill();
+  }
+
+  function updateUI() {
+    const accuracy = calculateAccuracy();
+    const loss = calculateLoss();
+
+    $(".training-epoch").textContent = epoch;
+    $(".training-accuracy").textContent = `${accuracy.toFixed(1)}%`;
+    $(".training-loss").textContent = loss.toFixed(4);
+
+    const progress = (epoch / MAX_EPOCHS) * 100;
+
+    $("#training-progress-text").textContent = `${progress.toFixed(0)}%`;
+    $("#training-progress-fill").style.width = `${progress}%`;
+
+    drawLossChart();
+
+    if (typeof render === "function") {
+      render();
+    }
+  }
+
+  function finishEpoch() {
+    epoch++;
+
+    const loss = calculateLoss();
+    lossHistory.push(loss);
+
+    if (lossHistory.length > 250) {
+      lossHistory.shift();
+    }
+
+    updateUI();
+    if (epoch >= MAX_EPOCHS) {
+      stopTraining();
+
+      $("#training-status").textContent = "COMPLETED";
+
+      $("#training-feedback").textContent =
+        "Training completed! The network has finished all " +
+        `${MAX_EPOCHS} epochs. Try another dataset to see how it learns.`;
+
+      return;
+    }
+    trainingPoints = shufflePoints(neuronState.points);
+    sampleIndex = 0;
+  }
+
+  function trainigLoop() {
+    if (!isTraining) return;
+
+    let processed = 0;
+
+    while (
+      processed < SAMPLES_PER_FRAME &&
+      sampleIndex < trainingPoints.length
+    ) {
+      trainOnPoint(trainingPoints[sampleIndex]);
+      sampleIndex++;
+      processed++;
+    }
+
+    if (sampleIndex >= trainingPoints.length) {
+      finishEpoch();
+    }
+
+    if (isTraining) {
+      animationId = requestAnimationFrame(trainigLoop);
+    }
+  }
+
+  function startTraining() {
+    if (isTraining) {
+      pauseTraining();
+      return;
+    }
+    if (!neuronState.points.length) {
+      $("#training-feedback").textContent =
+        "No training data found. Select a dataset first.";
+      return;
+    }
+    if (epoch >= MAX_EPOCHS) {
+      $("#training-feedback").textContent =
+        "Training is complete. Press Reset to train again.";
+
+      return;
+    }
+    isTraining = true;
+
+    $("#training-start").textContent = "Pause training";
+
+    $("#training-status").textContent = "TRAINING";
+    $("#training-status").classList.add("is-running");
+
+    $("#training-feedback").textContent =
+      "The network is learning from the training examples...";
+
+    trainigLoop();
+  }
+
+  function pauseTraining() {
+    isTraining = false;
+
+    if (animationId !== null) {
+      cancelAnimationFrame(animationId);
+
+      animationId = null;
+    }
+
+    $("#training-start").textContent = "Resume training";
+
+    $("#training-status").textContent = "PAUSED";
+    $("#training-status").classList.remove("is-running");
+
+    $("#training-feedback").textContent =
+      "Training paused. You can resume from the current weights.";
+  }
+
+  function stopTraining() {
+    isTraining = false;
+
+    if (animationId !== null) {
+      cancelAnimationFrame(animationId);
+      animationId = null;
+    }
+
+    $("#training-start").textContent = "Start training";
+    $("#training-status").classList.remove("is-running");
+  }
+
+  function resetTraining() {
+    stopTraining();
+
+    restoreInitialWeights();
+
+    epoch = 0;
+    sampleIndex = 0;
+
+    trainingPoints = shufflePoints(neuronState.points);
+    lossHistory = [];
+
+    $("#training-status").textContent = "READY";
+    $("#training-start").textContent = "Start training";
+
+    $("#training-feedback").textContent =
+      "Network reset. It is ready to learn again.";
+
+    updateUI();
+  }
+
+  // learing rate constrol
+  $("#learning-rate").addEventListener("input", () => {
+    learningRate = Number($("#learning-rate").value);
+
+    $("#learning-rate-value").textContent = learningRate.toFixed(2);
+  });
+  $("#training-start").addEventListener("click", startTraining);
+  $("#training-reset").addEventListener("click", resetTraining);
+
+  const datasetSelector = document.querySelector("#ds, #dataset-selector");
+
+  if (datasetSelector) {
+    datasetSelector.addEventListener("click", () => {
+      setTimeout(() => {
+        resetTraining();
+      }, 50);
+    });
+  }
+
+  saveInitialWeights();
+
+  trainingPoints = shufflePoints(neuronState.points);
+
+  updateUI();
+
+  window.addEventListener("resize", drawLossChart);
+})();
+
+// ----------------------------------
 
 // INIT
 window.addEventListener("resize", () => {

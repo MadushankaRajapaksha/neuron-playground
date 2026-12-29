@@ -312,7 +312,7 @@
             aria-label="Neural network showing input, hidden and output layers"
           ></svg>
 
-          <div class="network-legend ">
+          <div class="network-legend">
             <span>
               <i class="connection-positive"></i>
               Positive weight
@@ -378,6 +378,116 @@
           <span>CONNECTED NEURONS</span>
           <span>NO. 003</span>
         </div>
+      </figure>
+    </section>
+    <section class="ch ch4">
+      <div class="chl">
+        <span class="ch-num">4</span>
+        <h2>Train the <span>network.</span></h2>
+        <p class="ch-des">
+          Train works in a loop: measure how wrong the guesses are (the loss),
+          then nudge each wiight in a direction that lowers the loss.Thick lines
+          represent stron weights; magenta means negative and cyan means
+          positive
+        </p>
+
+        <div class="train-ex ex">
+          <div class="ex-item">
+            <span class="ex-sym">01</span>
+            <div>
+              <strong>Make a prediction</strong>
+              <p>The network looks at a point and predicts its class.</p>
+            </div>
+          </div>
+          <div class="ex-item">
+            <span class="ex-sym">02</span>
+            <div>
+              <strong>measure the mistake</strong>
+              <p>We compare the prediction with correct anser</p>
+            </div>
+          </div>
+          <div class="ex-item">
+            <span class="ex-sym">03</span>
+            <div>
+              <strong>Adjust the weights</strong>
+              <p>Backpropagation calculates how each weight should change.</p>
+            </div>
+          </div>
+        </div>
+        <div class="challenge">
+          <span>YOUR CHALLENGE</span>
+          <p>
+            Train on Rings. Then try XOR with one hidden neuron, followed by
+            four. Increase the learning rate until training starts to jump
+            around.
+          </p>
+        </div>
+      </div>
+      <figure class="experiment">
+        <div class="ex-header">
+          <div>
+            <span>LIVE TRAINING</span>
+            <span>03 / 06</span>
+          </div>
+          <span class="training-status " id="training-status">READY</span>
+        </div>
+        <div class="training-metrics">
+          <div class="training-metric">
+            <span>Epoch</span>
+            <strong class="training-epoch">0</strong>
+          </div>
+          <div class="training-metric">
+            <span>Accuracy</span>
+            <strong class="training-accuracy">0%</strong>
+          </div>
+          <div class="training-metric">
+            <span>Loss</span>
+            <strong class="training-loss">-</strong>
+          </div>
+        </div>
+        <div class="loss-chart-wrapper">
+          <div class="loss-ch-heading">
+            <span>LOSS OVER TIME</span>
+            <span>Lower is better ↓</span>
+          </div>
+          <canvas class="loss-canvas" class="loss-canvas"></canvas>
+        </div>
+        <div class="training-prog">
+          <div class="training-prog-label">
+            <span>Training progress</span>
+            <span id="training-progress-text">0%</span><span></span>
+          </div>
+          <div class="training-progress-track">
+            <div id="training-progress-fill"></div>
+          </div>
+        </div>
+        <div class="training-controls controls">
+          <button id="training-start" class="training-primary">
+            Start training
+          </button>
+
+          <button id="training-reset" class="training-secondary">Reset</button>
+        </div>
+        <div class="learing-rate-con">
+          <div>
+            <label for="learning-rate">Learning rate</label>
+            <strong id="learning-rate-value">0.10</strong>
+          </div>
+          <input
+            id="learning-rate"
+            type="range"
+            min="0.01"
+            max="0.50"
+            step="0.01"
+            value="0.10"
+          />
+          <p>
+            Controls how much the network changes its weights after each trainig exsample
+          </p>
+        </div>
+        <div class="training-feedback " id="training-feedback">
+      Your network is ready. Press Start training to begin learning.
+    </div>
       </figure>
     </section>
     <script src="src/script.js"></script>

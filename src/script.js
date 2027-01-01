@@ -34,6 +34,26 @@ const networkState = {
   height: 0,
 };
 
+const predictState = {
+  selectedClass: 0,
+  points: [],
+  width: 0,
+  height: 0,
+};
+
+const gradientState = {
+  x: 0,
+  y: 0,
+  steps: 0,
+  learningRate: 0.1,
+  dragging: false,
+  width: 0,
+  height: 0,
+  surface: [],
+  minLoss: 0,
+  maxLoss: 1,
+};
+
 // helper func select
 const $ = (e) => document.querySelector(e);
 
@@ -53,6 +73,13 @@ const networkCanvas = $(".network-canvas");
 const networkCtx = networkCanvas.getContext("2d");
 const networkDiagram = $("#network-diagram");
 const networkFeedback = $(".network-feedback");
+
+const predictCanvas = $("#prediction-canvas");
+
+const predictCtx = predictCanvas.getContext("2d");
+
+const gradientCanvas = $("#landscape-canvas");
+const gradientCtx = gradientCanvas.getContext("2d");
 
 //  * dataset genration
 
@@ -240,29 +267,6 @@ function drawBg(width, height) {
   ctx.stroke();
 }
 
-/**
- * drwa data points ctx
- */
-// function drawPoints(width, height) {
-//   state.points.forEach((p) => {
-//     const x = mapX(p.x, width);
-//     const y = mapY(p.y, height);
-
-//     const radius = Math.max(3.5, width / 75);
-
-//     ctx.beginPath();
-//     ctx.arc(x, y, radius, 0, Math.PI * 2);
-
-//     ctx.fillStyle = p.c === 0 ? "#ff3d8b " : "#22d3ee";
-//     ctx.fill();
-
-//     ctx.strokeStyle = "rgba(255,255,255,0.7)";
-//     ctx.lineWidth = 1;
-
-//     ctx.stroke();
-//   });
-// }
-
 function getSide(point) {
   const start = state.line.start;
   const end = state.line.end;
@@ -416,6 +420,21 @@ function render() {
     drawNetworkDiagram();
     updateNetworkStats();
     updateNetworkFeedback();
+  }
+
+  if (predictCtx && predictState.width && predictState.height) {
+    predictCtx.clearRect(0, 0, predictState.width, predictState.height);
+    drawDecisionMap();
+    drawPredictGrid();
+    drawTestPoints();
+  }
+
+  if (gradientCtx && gradientState.width && gradientState.height) {
+    gradientCtx.clearRect(0, 0, gradientState.width, gradientState.height);
+    drawSurface();
+    drawGradientGrid();
+    drawGradientPoint();
+    updateMetrics();
   }
 }
 
@@ -969,6 +988,10 @@ function initNetwork() {
 
 function networkForwerd(x, y) {
   const hiddenOutputs = [];
+
+  if (!networkState.weights.length) {
+    return { hidden: [], output: 0.5, weightedSum: 0 };
+  }
 
   for (let i = 0; i < networkState.hidden; i++) {
     const weights = networkState.weights[i];
@@ -1644,6 +1667,558 @@ networkResizeObserver.observe(networkCanvas);
 })();
 
 // ----------------------------------
+// ch5
+// (() => {
+
+const COLORS = {
+  a: "#ff3d8b",
+  b: "#22d3ee",
+};
+
+function canvasToPoint(clientX, clientY) {
+  const rect = predictCanvas.getBoundingClientRect();
+
+  const px = clientX - rect.left;
+  const py = clientY - rect.top;
+
+  return {
+    x: (px / rect.width) * 2 - 1,
+    y: 1 - (py / rect.height) * 2,
+  };
+}
+
+function pointToCanvas(point) {
+  return {
+    x: ((point.x + 1) / 2) * predictState.width,
+    y: ((1 - point.y) / 2) * predictState.height,
+  };
+}
+
+function testPredict(point) {
+  const result = networkForwerd(point.x, point.y);
+  return {
+    probability: result.output,
+    class: result.output >= 0.5 ? 1 : 0,
+  };
+}
+
+function drawDecisionMap() {
+  const res = 48;
+  const ctx = predictCtx;
+
+  const cellWidth = predictState.width / res;
+  const cellHeight = predictState.height / res;
+
+  for (let row = 0; row < res; row++) {
+    for (let col = 0; col < res; col++) {
+      const x = ((col + 0.5) / res) * 2 - 1;
+      const y = 1 - ((row + 0.5) / res) * 2;
+
+      const probability = networkForwerd(x, y).output;
+
+      const opacity = Math.abs(probability - 0.5) * 0.65;
+
+      ctx.fillStyle =
+        probability >= 0.5
+          ? `rgba(34, 211, 238, ${opacity})`
+          : `rgba(255, 61, 139, ${opacity})`;
+
+      ctx.fillRect(
+        col * cellWidth,
+        row * cellHeight,
+        cellWidth + 1,
+        cellHeight + 1
+      );
+    }
+  }
+}
+
+function drawPredictGrid() {
+  const ctx = predictCtx;
+
+  ctx.strokeStyle = "rgba(255,255,255,0.10)";
+  ctx.lineWidth = 1;
+
+  const spacing = 40;
+
+  for (let x = 0; x <= predictState.width; x += spacing) {
+    ctx.beginPath();
+    ctx.moveTo(x, 0);
+    ctx.lineTo(x, predictState.height);
+    ctx.stroke();
+  }
+
+  for (let y = 0; y <= predictState.height; y += spacing) {
+    ctx.beginPath();
+    ctx.moveTo(0, y);
+    ctx.lineTo(predictState.width, y);
+    ctx.stroke();
+  }
+
+  ctx.strokeStyle = "rgba(255,255,255,0.35)";
+  ctx.beginPath();
+  ctx.moveTo(predictState.width / 2, 0);
+  ctx.lineTo(predictState.width / 2, predictState.height);
+  ctx.stroke();
+
+  ctx.beginPath();
+  ctx.moveTo(0, predictState.height / 2);
+  ctx.lineTo(predictState.width, predictState.height / 2);
+  ctx.stroke();
+}
+
+function drawTestPoints() {
+  const ctx = predictCtx;
+  for (const point of predictState.points) {
+    const position = pointToCanvas(point);
+
+    const prediction = testPredict(point);
+
+    const isCorrect = prediction.class === point.expected;
+
+    const color = point.expected === 0 ? COLORS.a : COLORS.b;
+
+    ctx.beginPath();
+
+    ctx.arc(position.x, position.y, 7, 0, Math.PI * 2);
+
+    ctx.fillStyle = color;
+    ctx.fill();
+
+    ctx.lineWidth = isCorrect ? 2 : 3;
+
+    ctx.strokeStyle = isCorrect ? "rgba(255,255,255,0.85)" : "#ffffff";
+
+    ctx.stroke();
+
+    if (!isCorrect) {
+      ctx.strokeStyle = "#ffffff";
+      ctx.lineWidth = 2;
+
+      ctx.beginPath();
+      ctx.moveTo(position.x - 11, position.y - 11);
+      ctx.lineTo(position.x + 11, position.y + 11);
+      ctx.moveTo(position.x + 11, position.y - 11);
+      ctx.lineTo(position.x - 11, position.y + 11);
+      ctx.stroke();
+    }
+  }
+}
+
+function updatePredictResults() {
+  const tot = predictState.points.length;
+
+  const correct = predictState.points.filter((point) => {
+    return testPredict(point).class === point.expected;
+  }).length;
+
+  const accuracy = tot ? (correct / tot) * 100 : null;
+
+  $("#prediction-total").textContent = tot;
+  $("#prediction-correct").textContent = correct;
+  $("#prediction-accuracy").textContent =
+    accuracy === null ? "—" : `${accuracy.toFixed(1)}%`;
+
+  $("#prediction-count").textContent = `${tot} POINTS`;
+}
+
+function addTestPoint(point) {
+  const prediction = testPredict(point);
+
+  const testPoint = {
+    x: point.x,
+    y: point.y,
+    expected: predictState.selectedClass,
+  };
+
+  predictState.points.push(testPoint);
+
+  const expectedName = testPoint.expected === 0 ? "Class A" : "Class B";
+
+  const predictedName = prediction.class === 0 ? "Class A" : "Class B";
+
+  const probability = (prediction.probability * 100).toFixed(1);
+  const isCorrect = prediction.class === testPoint.expected;
+
+  $("#prediction-latest").textContent = isCorrect
+    ? `Correct! Expected ${expectedName} and the network predicted ${predictedName}. Confidence: ${probability}%.`
+    : `Not quite! Expected ${expectedName}, but the network predicted ${predictedName}. Its Class B probability was ${probability}%.`;
+
+  updatePredictResults();
+  render();
+}
+
+const classButtons = document.querySelectorAll(".prediction-class");
+
+classButtons.forEach((button) => {
+  button.addEventListener("click", () => {
+    predictState.selectedClass = Number(button.dataset.testClass);
+    classButtons.forEach((item) => {
+      const active = item === button;
+
+      item.classList.toggle("active", active);
+
+      item.setAttribute("aria-pressed", String(active));
+    });
+  });
+});
+
+predictCanvas.addEventListener("pointerdown", (event) => {
+  const point = canvasToPoint(event.clientX, event.clientY);
+  addTestPoint(point);
+});
+
+$("#prediction-clear").addEventListener("click", () => {
+  predictState.points = [];
+  $("#prediction-latest").textContent =
+    "Test points cleared. Add new points to test the network again.";
+
+  updatePredictResults();
+  render();
+});
+
+const predictResizeObserver = new ResizeObserver(() => {
+  resizeCanvas(predictCanvas, predictCtx, predictState);
+});
+predictResizeObserver.observe(predictCanvas);
+
+// })();
+
+// -------/
+
+// ch6
+
+
+
+const RANGE = 4;
+const RESOLUTION = 45;
+
+let originalWeights = null;
+
+function saveOrginalWeights() {
+  originalWeights = {
+    weights: networkState.weights.map((row) => [...row]),
+    hiddenBiases: [...networkState.hiddenBiases],
+    outputWeight: [...networkState.outputWeight],
+    outputBias: networkState.outputBias,
+  };
+}
+
+function restoreOrginaWeights() {
+  if (!originalWeights) return;
+
+  networkState.weights = originalWeights.weights.map((row) => [...row]);
+
+  networkState.hiddenBiases = [...originalWeights.hiddenBiases];
+  networkState.outputWeight = [...originalWeights.outputWeight];
+
+  networkState.outputBias = originalWeights.outputBias;
+}
+
+function calculateLossAt(w1, w2) {
+  const oldW1 = networkState.weights[0][0];
+  const oldW2 = networkState.weights[0][1];
+
+  networkState.weights[0][0] = w1;
+  networkState.weights[0][1] = w2;
+
+  let totalLoss = 0;
+
+  const epsilon = 1e-7;
+
+  for (const point of neuronState.points) {
+    const prediction = networkForwerd(point.x, point.y).output;
+
+    const target = Number(point.color ?? point.label ?? point.class ?? point.target);
+
+    const safePrediction = Math.min(1 - epsilon, Math.max(epsilon, prediction));
+
+    totalLoss += -(
+      target * Math.log(safePrediction) +
+      (1 - target) * Math.log(1 - safePrediction)
+    );
+  }
+
+  networkState.weights[0][0] = oldW1;
+  networkState.weights[0][1] = oldW2;
+
+  return totalLoss / neuronState.points.length;
+}
+
+function calculateCurrentLoss() {
+  return calculateLossAt(gradientState.x, gradientState.y);
+}
+
+/**
+ * Generate the loss landscape
+ */
+function generateSurface() {
+  gradientState.surface = [];
+
+  let minimum = Infinity;
+  let maximum = -Infinity;
+
+  for (let row = 0; row <= RESOLUTION; row++) {
+    const values = [];
+    for (let col = 0; col <= RESOLUTION; col++) {
+      const x = -RANGE + (col / RESOLUTION) * RANGE * 2;
+      const y = RANGE - (row / RESOLUTION) * RANGE * 2;
+
+      const loss = calculateLossAt(x, y);
+
+      values.push(loss);
+
+      minimum = Math.min(minimum, loss);
+      maximum = Math.max(maximum, loss);
+    }
+    gradientState.surface.push(values);
+  }
+  gradientState.minLoss = minimum;
+  gradientState.maxLoss = maximum;
+}
+
+function getLossColor(loss) {
+  const range = gradientState.maxLoss - gradientState.minLoss || 1;
+
+  const normalized = Math.max(
+    0,
+    Math.min(1, (loss - gradientState.minLoss) / range)
+  );
+
+  const low = [34, 211, 238];
+  const high = [255, 61, 139];
+
+  const red = Math.round(low[0] + (high[0] - low[0]) * normalized);
+
+  const green = Math.round(low[1] + (high[1] - low[1]) * normalized);
+
+  const blue = Math.round(low[2] + (high[2] - low[2]) * normalized);
+
+  return `rgb(${red}, ${green}, ${blue})`;
+}
+
+function toCanvas(x, y) {
+  return {
+    x: ((x + RANGE) / (RANGE * 2)) * gradientState.width,
+    y: ((RANGE - y) / (RANGE * 2)) * gradientState.height,
+  };
+}
+
+function toWeight(clientX, clientY) {
+  const rect = gradientCanvas.getBoundingClientRect();
+
+  const px = clientX - rect.left;
+  const py = clientY - rect.top;
+
+  return {
+    x: (px / rect.width) * RANGE * 2 - RANGE,
+    y: RANGE - (py / rect.height) * RANGE * 2,
+  };
+}
+
+function drawSurface() {
+  const ctx = gradientCtx;
+  const cellWidth = gradientState.width / RESOLUTION;
+  const cellHeight = gradientState.height / RESOLUTION;
+
+  for (let row = 0; row < RESOLUTION; row++) {
+    for (let col = 0; col < RESOLUTION; col++) {
+      const loss = gradientState.surface[row][col];
+      ctx.fillStyle = getLossColor(loss);
+
+      ctx.fillRect(
+        col * cellWidth,
+        row * cellHeight,
+        cellWidth + 1,
+        cellHeight + 1
+      );
+    }
+  }
+}
+function drawGradientGrid() {
+  const ctx = gradientCtx;
+
+  ctx.strokeStyle = "rgba(255,255,255,0.18)";
+  ctx.lineWidth = 1;
+
+  for (let i = 0; i <= 8; i++) {
+    const x = (i / 8) * gradientState.width;
+    const y = (i / 8) * gradientState.height;
+
+    ctx.beginPath();
+    ctx.moveTo(x, 0);
+    ctx.lineTo(x, gradientState.height);
+    ctx.stroke();
+
+    ctx.beginPath();
+    ctx.moveTo(0, y);
+    ctx.lineTo(gradientState.width, y);
+    ctx.stroke();
+  }
+}
+
+function drawGradientPoint() {
+  const ctx = gradientCtx;
+  const position = toCanvas(gradientState.x, gradientState.y);
+
+  ctx.beginPath();
+  ctx.arc(position.x, position.y, 15, 0, Math.PI * 2);
+  ctx.fillStyle = "rgba(255,255,255,0.18)";
+  ctx.fill();
+
+  ctx.beginPath();
+  ctx.arc(position.x, position.y, 7, 0, Math.PI * 2);
+  ctx.fillStyle = "#ffffff";
+  ctx.fill();
+
+  ctx.strokeStyle = "#0a0e22";
+  ctx.lineWidth = 2;
+  ctx.stroke();
+}
+
+function updateMetrics() {
+  const loss = calculateCurrentLoss();
+
+  $("#gradient-loss").textContent = loss.toFixed(4);
+  $("#gradient-steps").textContent = gradientState.steps;
+
+  $("#gradient-position").textContent = `${gradientState.x.toFixed(
+    2
+  )}, ${gradientState.y.toFixed(2)}`;
+}
+
+function calculateGradient() {
+  const epsilon = 0.001;
+
+  const lossRight = calculateLossAt(gradientState.x + epsilon, gradientState.y);
+  const lossLeft = calculateLossAt(gradientState.x - epsilon, gradientState.y);
+  const lossUp = calculateLossAt(gradientState.x, gradientState.y + epsilon);
+  const lossDown = calculateLossAt(gradientState.x, gradientState.y - epsilon);
+
+  return {
+    dx: (lossRight - lossLeft) / (2 * epsilon),
+    dy: (lossUp - lossDown) / (2 * epsilon),
+  };
+}
+
+function takeStep() {
+  const gradient = calculateGradient();
+  const previousLoss = calculateCurrentLoss();
+
+  gradientState.x -= gradientState.learningRate * gradient.dx;
+  gradientState.y -= gradientState.learningRate * gradient.dy;
+
+  gradientState.x = Math.max(-RANGE, Math.min(RANGE, gradientState.x));
+  gradientState.y = Math.max(-RANGE, Math.min(RANGE, gradientState.y));
+
+  gradientState.steps++;
+
+  const newLoss = calculateCurrentLoss();
+
+  if (newLoss < previousLoss) {
+    $(".gradient-feedback").textContent =
+      `Great! Loss decreased from ${previousLoss.toFixed(4)} ` +
+      `to ${newLoss.toFixed(4)}. The point moved towards a ` +
+      `lower-loss position.`;
+    $(".gradient-status").textContent = "IMPROVING";
+    $(".gradient-status").classList.add("is-active");
+  } else {
+    $(".gradient-feedback").textContent =
+      `Loss changed from ${previousLoss.toFixed(4)} ` +
+      `to ${newLoss.toFixed(4)}. Try a smaller learning rate ` +
+      `if the steps are too large.`;
+    $(".gradient-status").textContent = "EXPLORING";
+    $(".gradient-status").classList.remove("is-active");
+  }
+  render();
+}
+
+function reset() {
+  restoreOrginaWeights();
+
+  gradientState.x = originalWeights.weights[0][0];
+  gradientState.y = originalWeights.weights[0][1];
+
+  gradientState.steps = 0;
+
+  generateSurface();
+
+  $(".gradient-status").textContent = "READY";
+  $(".gradient-status").classList.remove("is-active");
+
+  $(".gradient-feedback").textContent =
+    "Reset complete. The original network weights have been restored.";
+
+  render();
+}
+
+gradientCanvas.addEventListener("pointerdown", (event) => {
+  gradientState.dragging = true;
+
+  gradientCanvas.setPointerCapture(event.pointerId);
+
+  const position = toWeight(event.clientX, event.clientY);
+
+  gradientState.x = Math.max(-RANGE, Math.min(RANGE, position.x));
+  gradientState.y = Math.max(-RANGE, Math.min(RANGE, position.y));
+
+  gradientState.steps = 0;
+
+  $(".gradient-status").textContent = "EXPLORING";
+
+  $(".gradient-feedback").textContent =
+    "You moved the weights manually. Observe how the loss changes.";
+
+  render();
+});
+
+gradientCanvas.addEventListener("pointermove", (event) => {
+  if (!gradientState.dragging) return;
+
+  const position = toWeight(event.clientX, event.clientY);
+
+  gradientState.x = Math.max(-RANGE, Math.min(RANGE, position.x));
+  gradientState.y = Math.max(-RANGE, Math.min(RANGE, position.y));
+
+  render();
+});
+
+gradientCanvas.addEventListener("pointerup", () => {
+  gradientState.dragging = false;
+});
+gradientCanvas.addEventListener("pointercancel", () => {
+  gradientState.dragging = false;
+});
+
+$("#gradient-step").addEventListener("click",takeStep)
+$("#gradient-reset").addEventListener("click", reset);
+
+$("#gradient-rate").addEventListener("input",()=>{
+  gradientState.learningRate = Number($("#gradient-rate").value);
+  $("#gradient-rate-value").textContent = gradientState.learningRate.toFixed(2)
+
+})
+
+if (!neuronState.points.length || !networkState.weights.length) {
+  $(".gradient-feedback").textContent =
+    "Please load a dataset and initialize the neural network first.";
+
+   
+}
+
+
+
+const gradientResizeObserver = new ResizeObserver(()=>{
+  resizeCanvas(gradientCanvas,gradientCtx,gradientState)
+})
+gradientResizeObserver.observe(gradientCanvas)
+
+
+
+
+
+
+// -------
 
 // INIT
 window.addEventListener("resize", () => {
@@ -1662,3 +2237,17 @@ updateNeuronValues();
 resizeNeuronCanvas();
 
 resizeCanvas(networkCanvas, networkCtx, networkState);
+
+updatePredictResults();
+resizeCanvas(predictCanvas, predictCtx, predictState);
+
+// --
+saveOrginalWeights();
+
+gradientState.x = networkState.weights[0][0];
+gradientState.y = networkState.weights[0][1];
+
+gradientState.learningRate = Number($("#gradient-rate").value);
+
+generateSurface();
+resizeCanvas(gradientCanvas, gradientCtx, gradientState);

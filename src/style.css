@@ -471,13 +471,17 @@ header button {
   margin: 8px auto;
   overflow: visible;
 }
-
-.network-legend {
+.legend{
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
   gap: 14px;
 
+
+}
+
+.network-legend {
+  
   color: #a8b4d8;
   font-size: 11px;
 }
@@ -696,7 +700,7 @@ header button {
   width: 0%;
   height: 100%;
   border-radius: inherit;
-  background: linear-gradient(90deg, var(--a), var(--b));
+  background: linear-gradient(90deg, var(--pink), var(--cyan));
   transition: width 0.2s ease;
 }
 .training-controls {
@@ -717,8 +721,8 @@ header button {
 .training-primary {
   flex: 1;
   color: white;
-  background: var(--a);
-  border-color: var(--a) !important;
+  background: var(--pink);
+  border-color: var(--pink) !important;
 }
 
 .training-secondary {
@@ -741,7 +745,7 @@ header button {
 #learning-rate {
   width: 100%;
   margin: 15px 0 5px;
-  accent-color: var(--a);
+  accent-color: var(--pink);
   cursor: pointer;
 }
 .learing-rate-con p {
@@ -785,6 +789,317 @@ header button {
   color: #aab6d5;
 }
 
+.prediction-count {
+  padding: 6px 10px;
+  border: 1px solid var(--grid);
+  border-radius: 30px;
+  color: var(--mute);
+  font-size: 10px;
+  font-weight: 800;
+}
+
+.prediction-legend {
+  
+  margin: 20px 0 12px;
+  color: var(--mute);
+  font-size: 11px;
+}
+
+.prediction-legend span {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.legend-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+}
+
+.legend-dot.class-a {
+  background: var(--pink);
+}
+
+.legend-dot.class-b {
+  background: var(--cyan);
+}
+
+.legend-dot.prediction-border {
+  border: 2px solid white;
+  background: transparent;
+}
+
+.prediction-canvas-wrap {
+  overflow: hidden;
+  border: 1px solid var(--grid);
+  border-radius: 12px;
+  background: var(--panel);
+}
+
+#prediction-canvas {
+  display: block;
+  width: 100%;
+  height: 340px;
+  cursor: crosshair;
+  touch-action: none;
+}
+.prediction-tools {
+  margin-top: 20px;
+}
+.prediction-tool-label {
+  color: var(--mute);
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 1px;
+}
+
+.prediction-class-buttons {
+  display: flex;
+  gap: 10px;
+  margin-top: 10px;
+  /* color: var(--pt); */
+}
+.prediction-class {
+  flex: 1;
+  min-height: 40px;
+  border: 1px solid var(--grid);
+  border-radius: 8px;
+  color: var(--pt);
+  background: transparent;
+  cursor: pointer;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 750;
+}
+.prediction-class.active {
+  color: white;
+  background: var(--pink);
+  border-color: var(--pink);
+}
+
+.prediction-class.active[data-test-class="1"] {
+  background: var(--cyan);
+  border-color: var(--cyan);
+}
+
+.prediction-results {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  margin-top: 20px;
+}
+.prediction-results > div {
+  padding: 13px;
+  border: 1px solid var(--grid);
+  border-radius: 9px;
+}
+
+.prediction-results span {
+  display: block;
+  color: var(--mute);
+  font-size: 11px;
+}
+
+.prediction-results strong {
+  display: block;
+  margin-top: 7px;
+  font-size: 20px;
+  font-variant-numeric: tabular-nums;
+}
+.prediction-latest {
+  margin-top: 18px;
+  padding: 14px;
+  border: 1px solid var(--grid);
+  border-radius: 9px;
+  color: var(--mute);
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.prediction-clear {
+  width: 100%;
+  min-height: 40px;
+  margin-top: 12px;
+  border: 1px solid var(--grid);
+  border-radius: 8px;
+  color: var(--bg);
+  background: transparent;
+  cursor: pointer;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 750;
+}
+
+.gradient-status {
+  padding: 6px 10px;
+  border: 1px solid var(--grid);
+  border-radius: 30px;
+  color: var(--mute);
+  font-size: 10px;
+  font-weight: 800;
+}
+.gradient-status.is-active {
+  color: #22c55e;
+  border-color: #22c55e;
+}
+.gradient-legend{
+  margin: 20px 0 12px;
+  color: var(--mute);
+  font-size: 11px;
+
+}
+.gradient-legend span {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.loss-color{
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+}
+
+.loss-color.high {
+  background: #ff3d8b;
+}
+
+.loss-color.medium {
+  background: #a855f7;
+}
+
+.loss-color.low {
+  background: #22d3ee;
+}
+.landscape-wrapper {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid var(--grid);
+  border-radius: 12px;
+  background: var(--panel);
+
+}
+#landscape-canvas {
+  display: block;
+  width: 100%;
+  height: 350px;
+  cursor: grab;
+  touch-action: none;
+}
+
+#landscape-canvas:active {
+  cursor: grabbing;
+}
+
+.landscape-axis-label{
+  position: absolute;
+  color: rgba(255,255,255,0.65);
+  font-size: 10px;
+  pointer-events: none;
+}
+
+.axis-x {
+  right: 12px;
+  bottom: 8px;
+}
+
+.axis-y {
+  top: 10px;
+  left: 10px;
+}
+
+.gradient-metrics{
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  margin-top: 18px;
+
+}
+
+.gradient-metrics > div {
+  padding: 12px;
+  border: 1px solid var(--grid);
+  border-radius: 9px;
+}
+
+.gradient-metrics span{
+  display: block;
+  color: var(--mute);
+  font-size: 10px;
+}
+.gradient-metrics strong {
+  display: block;
+  margin-top: 7px;
+  font-size: 17px;
+  font-variant-numeric: tabular-nums;
+}
+.gradient-learning-control {
+  margin-top: 22px;
+}
+
+.gradient-learning-control > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.gradient-learning-control label,
+.gradient-learning-control strong {
+  font-size: 13px;
+  font-weight: 750;
+}
+#gradient-rate{
+  width: 100%;
+  margin: 15px 0 5px;
+  accent-color: var(--a);
+  cursor: pointer;
+}
+
+.gradient-learning-control p{
+  margin: 5px 0 0;
+  color: var(--mute);
+  font-size: 11px;
+  line-height: 1.6;
+}
+.gradient-buttons {
+  display: flex;
+  gap: 10px;
+  margin-top: 20px;
+}
+.gradient-buttons button{
+  min-height: 42px;
+  padding: 0 17px;
+  border: 1px solid var(--grid);
+  border-radius: 8px;
+  cursor: pointer;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 750;
+
+}
+
+.gradient-primary {
+  flex: 1;
+  color: white;
+  background: var(--pink);
+  border-color: var(--pink) !important;
+}
+
+.gradient-secondary {
+  color: var(--bg);
+  background: transparent;
+}
+
+.gradient-feedback {
+  margin-top: 18px;
+  padding: 13px;
+  border: 1px solid var(--grid);
+  border-radius: 9px;
+  color: var(--mute);
+  font-size: 12px;
+  line-height: 1.6;
+}
 @media (max-width: 850px) {
   .ch {
     grid-template-columns: 1fr;
@@ -832,6 +1147,35 @@ header button {
 
   .training-controls {
     flex-direction: column;
+  }
+  .prediction-ex {
+    padding: 14px;
+  }
+  .prediction-results > div {
+    padding: 9px;
+  }
+
+  .prediction-results strong {
+    font-size: 17px;
+  }
+  #prediction-canvas {
+    height: 280px;
+  }
+
+  .gradient-experiment {
+    padding: 14px;
+  }
+
+  #landscape-canvas {
+    height: 280px;
+  }
+
+  .gradient-metrics > div {
+    padding: 9px;
+  }
+
+  .gradient-metrics strong {
+    font-size: 14px;
   }
 }
 

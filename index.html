@@ -156,7 +156,7 @@
           >
           </canvas>
 
-          <div class="canvas-legend key">
+          <div class="canvas-legend legend key">
             <span>
               <i class="legend-dot magenta" style="background: var(--pink)"></i>
               Magenta
@@ -312,7 +312,7 @@
             aria-label="Neural network showing input, hidden and output layers"
           ></svg>
 
-          <div class="network-legend">
+          <div class="network-legend legend">
             <span>
               <i class="connection-positive"></i>
               Positive weight
@@ -429,7 +429,7 @@
             <span>LIVE TRAINING</span>
             <span>03 / 06</span>
           </div>
-          <span class="training-status " id="training-status">READY</span>
+          <span class="training-status" id="training-status">READY</span>
         </div>
         <div class="training-metrics">
           <div class="training-metric">
@@ -482,13 +482,254 @@
             value="0.10"
           />
           <p>
-            Controls how much the network changes its weights after each trainig exsample
+            Controls how much the network changes its weights after each trainig
+            exsample
           </p>
         </div>
-        <div class="training-feedback " id="training-feedback">
-      Your network is ready. Press Start training to begin learning.
-    </div>
+        <div class="training-feedback" id="training-feedback">
+          Your network is ready. Press Start training to begin learning.
+        </div>
       </figure>
+    </section>
+    <section class="ch ch5">
+      <div class="chl">
+        <span class="ch-num">5</span>
+
+        <h2>Test its <span>predictions.</span></h2>
+        <p class="ch-des">
+          A network that only gets examples right after seeing them has
+          memorized them rather than learned. The rings are test
+        </p>
+
+        <div class="predict-ex ex">
+          <div class="ex-item">
+            <span class="ex-sym">01</span>
+            <div>
+              <strong>Choose a class</strong>
+              <p>
+                Select the correct class for the new point you want to test.
+              </p>
+            </div>
+          </div>
+          <div class="ex-item">
+            <span class="ex-sym">02</span>
+            <div>
+              <strong>Add a new point</strong>
+              <p>click anyware on the map to create an unseen exsample</p>
+            </div>
+          </div>
+          <div class="ex-item">
+            <span class="ex-sym">03</span>
+            <div>
+              <strong>Ceack the prediction</strong>
+              <p>See wheter the network correctly identifyies its class.</p>
+            </div>
+          </div>
+        </div>
+        <div class="challenge">
+          <span>YOUR CHALLENGE</span>
+          <p>
+            Add at least five new points. Can your trained network correctly
+            classify most of them?
+          </p>
+        </div>
+      </div>
+      <div class="prediction-ex experiment">
+        <div class="ex-header">
+          <div>
+            <span>UNSEEN DATA</span>
+            <h3>Prediction Playground</h3>
+          </div>
+          <span class="prediction-count" id="prediction-count"> 0 POINTS </span>
+        </div>
+        <div class="prediction-legend legend">
+          <span
+            ><i
+              class="legend-dot magenta class-a"
+              style="background: var(--pink)"
+            ></i>
+            Class A</span
+          >
+          <span
+            ><i
+              class="legend-dot cyan class-b"
+              style="background: var(--cyan)"
+            ></i>
+            Class B</span
+          >
+          <span><i class="legend-dot prediction-border"></i> Incorrect</span>
+        </div>
+        <div class="prediction-canvas-wrap">
+          <canvas id="prediction-canvas"></canvas>
+        </div>
+        <div class="prediction-tools">
+          <span class="prediction-tool-label">EXPECTED CLASS</span>
+
+          <div class="prediction-class-buttons">
+            <button
+              class="prediction-class active"
+              data-test-class="0"
+              aria-pressed="true"
+            >
+              Class A
+            </button>
+
+            <button
+              class="prediction-class"
+              data-test-class="1"
+              aria-pressed="false"
+            >
+              Class B
+            </button>
+          </div>
+        </div>
+        <div class="prediction-results">
+          <div>
+            <span>Total tested</span>
+            <strong id="prediction-total">0</strong>
+          </div>
+          <div>
+            <span>Correct</span>
+            <strong id="prediction-correct">0</strong>
+          </div>
+          <div>
+            <span>Accuracy</span>
+            <strong id="prediction-accuracy">-</strong>
+          </div>
+        </div>
+        <div class="prediction-latest" id="prediction-latest">
+          Choose a class and click on the map to test a new point.
+        </div>
+
+        <button id="prediction-clear" class="prediction-clear">
+          Clear test points
+        </button>
+      </div>
+    </section>
+    <section class="ch6 ch">
+      <div class="chl">
+        <span class="ch-num">6</span>
+        <h2>How Learning <span>happens.</span></h2>
+        <p class="ch-des">
+          A neural network learns by adjusting its weights. But how does it know
+          which direction to move? Gradient descent helps it dind a direction
+          that reduces its mistakes.
+        </p>
+
+        <div class="gradient-ex ex">
+          <div class="ex-item">
+            <span class="ex-sym">01</span>
+            <div>
+              <strong>Imagine a landscape</strong>
+              <p>
+                Every postion represents a different combination of weights. The
+                height represents the network's loss.
+              </p>
+            </div>
+          </div>
+          <div class="ex-item">
+            <span class="ex-sym">02</span>
+            <div>
+              <strong>Find the downhill direction</strong>
+              <p>
+                The gradient tells us how the loss changes when the weights
+                change.
+              </p>
+            </div>
+          </div>
+          <div class="ex-item">
+            <span class="ex-sym">03</span>
+            <div>
+              <strong>Take a step</strong>
+              <p>
+                Move the weights in the opposite direction of the gradient to
+                reduce the loss.
+              </p>
+            </div>
+          </div>
+        </div>
+        <div class="challenge">
+          <span>YOUR FINAL CHALLENGE</span>
+          <p>
+            Drag the point arond the landscape. Then use gradient descent to
+            move towards a lower-loss position.
+          </p>
+        </div>
+      </div>
+      <div class="gradient-ex experiment">
+        <div class="ex-header">
+          <div>
+            <span>GRADIENT DESCENT</span>
+            <h3>Explore the loss landscape</h3>
+          </div>
+          <span class="gradient-status" id="gradient-status"> READY </span>
+        </div>
+        <div class="gradient-legend legend">
+          <span>
+            <i class="loss-color high"></i>
+            High loss
+          </span>
+          <span>
+            <i class="loss-color medium"></i>
+            Medium loss
+          </span>
+          <span>
+            <i class="loss-color low"></i>
+            Low loss
+          </span>
+        </div>
+
+        <div class="landscape-wrapper">
+          <canvas id="landscape-canvas"></canvas>
+
+          <div class="landscape-axis-label axis-x">Weight 1</div>
+
+          <div class="landscape-axis-label axis-y">Weight 2</div>
+        </div>
+        <div class="gradient-metrics">
+          <div>
+            <span>Current loss</span>
+            <strong id="gradient-loss">-</strong>
+          </div>
+          <div>
+            <span>Steps taken</span>
+            <strong id="gradient-steps">0</strong>
+          </div>
+          <div>
+            <span>Position</span>
+            <strong id="gradient-position">-</strong>
+          </div>
+        </div>
+
+        <div class="gradient-learning-controls con">
+          <div>
+            <label for="gradient-rate">Learning rate</label>
+            <strong id="gradient-rate-value">0.10</strong>
+          </div>
+          <input
+            id="gradient-rate"
+            type="range"
+            min="0.01"
+            max="0.50"
+            step="0.01"
+            value="0.10"
+          />
+          <p>
+            A larger learning rate takes bigger steps. A smaller rate takes
+            smaller steps.
+          </p>
+        </div>
+        <div class="gradient-buttons">
+          <button id="gradient-step" class="gradient-primary">
+            Take a step ↓
+          </button>
+          <button id="gradient-reset" class="gradient-secondary">Reset</button>
+        </div>
+        <div class="gradient-feedback" id="gradient-feedback">
+          Drag the point or take a gradient descent step to explore how the loss
+          changes.
+        </div>
+      </div>
     </section>
     <script src="src/script.js"></script>
   </body>
